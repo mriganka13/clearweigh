@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clear Weigh — Private Bluetooth Scale Sync</title>
+  <style>
+    :root {
+      --bg: #f4f8f8;
+      --card: #ffffff;
+      --primary: #0b6b6e;
+      --text: #102022;
+      --muted: #425455;
+      --border: #d5e2e1;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0c1415;
+        --card: #142022;
+        --primary: #6fd6d1;
+        --text: #e2eeed;
+        --muted: #9eb4b4;
+        --border: #25383a;
+      }
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      margin-top: 20px;
+    }
+    h1 { margin: 0 0 8px; font-size: 2rem; color: var(--primary); }
+    p, li { color: var(--muted); }
+    a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+    .links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Clear Weigh</h1>
+    <p>Private, open-source Android app for syncing compatible Bluetooth Low Energy smart scales to Android Health Connect and Google Health.</p>
+
+    <div class="card">
+      <h2>Highlights</h2>
+      <ul>
+        <li>100% on-device storage — no accounts, remote servers, ads, or trackers.</li>
+        <li>Instant sync to Android Health Connect (Weight, Body Fat, Body Water, Lean Mass, Bone Mass, BMR, and optional Height).</li>
+        <li>Reliable single-queue BLE connection engine with a built-in GATT Inspector for adding new scale models.</li>
+        <li>Adaptive Material 3 interface for phones, tablets, and foldables.</li>
+      </ul>
+      <div class="links">
+        <a href="https://github.com/mriganka13/clearweigh">GitHub Repository</a>
+        <a href="https://github.com/mriganka13/clearweigh/releases">Download APK (Releases)</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+      </div>
+    </div>
+
+    <p style="font-size: 0.875rem; margin-top: 24px;">
+      Clear Weigh is an independent open-source project and is not affiliated with WW International, Conair LLC, Chipsea, or Google.
+    </p>
+  </main>
+</body>
+</html>

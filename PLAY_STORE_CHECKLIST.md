@@ -1,0 +1,38 @@
+# Google Play Store Publishing Checklist (Clear Weigh)
+
+This checklist covers everything left after publishing `Clear Weigh` (`io.github.mriganka13.clearweigh`) on GitHub.
+
+## 1. Already Done in Code
+- [x] Neutral, trademark-clean app name & package ID (`io.github.mriganka13.clearweigh`).
+- [x] Minimum-necessary Health Connect permissions (`READ_WEIGHT` + 7 `WRITE_*` only; unused `READ_*` removed).
+- [x] `PermissionsRationaleActivity` and `ViewPermissionUsageActivity` manifest alias wired for Android 9–17.
+- [x] In-app privacy rationale matches `docs/privacy-policy.html` verbatim.
+- [x] Raw BLE packet `Log.d` gated behind `BuildConfig.DEBUG` (disabled in release builds).
+- [x] `targetSdk = 36` (meets Google Play's Android 16 requirement for new apps).
+- [x] Adaptive layouts verified for compact portrait phones (360dp+), landscape phones with cutouts, tablets, and foldables.
+- [x] R8 shrinking + release signing config wired via gitignored `keystore.properties` or env vars.
+
+## 2. Before Uploading to Play Console
+- [ ] Push this repo to `https://github.com/mriganka13/clearweigh`.
+- [ ] Enable **GitHub Pages** on `main` branch → `/docs` folder so the privacy policy is live at:
+      `https://mriganka13.github.io/clearweigh/privacy-policy.html`
+- [ ] Generate your **upload keystore** (keep it backed up safely outside the repo!):
+      ```bash
+      keytool -genkeypair -v -keystore ~/clearweigh-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+      ```
+- [ ] Add `keystore.properties` (gitignored) and build a signed `.aab`:
+      ```bash
+      ./gradlew bundleRelease
+      ```
+- [ ] Double-check `Chipsea-BLE` `0x4C` bone mass unit (`7.6 lb` vs `kg`), `kg` display mode, and test on at least one non-foldable Android phone.
+- [ ] Create store graphics: 512×512 PNG icon, 1024×500 feature graphic, phone screenshots (plus tablet/foldable screenshots if desired).
+
+## 3. Play Console Forms
+- [ ] Developer account (\$25 one-time + identity verification).
+- [ ] **Health apps declaration:** Declare Health Connect usage (Fitness & wellness / Body measurements).
+- [ ] **Health Connect permission justifications:**
+  - `READ_WEIGHT`: Displays recent weight entries inside the Sync tab to confirm successful syncs.
+  - `WRITE_WEIGHT` / `BODY_FAT` / `BODY_WATER_MASS` / `LEAN_BODY_MASS` / `BONE_MASS` / `BASAL_METABOLIC_RATE` / `HEIGHT`: Saves measurements captured from the user's Bluetooth scale (or manual entry) into Health Connect so apps the user authorizes (such as Google Health / Fitbit) can read them.
+- [ ] **Data safety form:** No data collected or shared off-device; data processed locally on-device only; users can delete records inside the app and revoke permissions anytime.
+- [ ] **Privacy policy URL:** `https://mriganka13.github.io/clearweigh/privacy-policy.html`
+- [ ] **Closed testing (personal account created after Nov 13, 2023):** Invite and keep at least **12 real testers opted in continuously for 14 days** before applying for production access. (Tip: recruit early testers from GitHub Releases!)

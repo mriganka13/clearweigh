@@ -1,0 +1,71 @@
+# Clear Weigh
+
+**Private, open-source Bluetooth scale sync for Android Health Connect & Google Health.**
+
+Clear Weigh connects directly to compatible Bluetooth Low Energy (BLE) smart scales, records weight and body composition locally on your phone, and syncs them to **Android Health Connect**—feeding **Google Health** (formerly Fitbit) and any other connected health app with no accounts, no cloud servers, and no ads.
+
+> **Disclaimer:** Clear Weigh is an independent open-source project and is not affiliated with, endorsed by, or sponsored by WW International, Conair LLC, Chipsea, or Google.
+
+## Features
+
+- **Reliable single-queue BLE engine** — uses explicit `TRANSPORT_LE`, serialized GATT operations, wake-up scanning, retry backoff, and deduplication of repeated scale packets.
+- **Health Connect integration** — immediately writes `Weight`, `Body Fat %`, `Body Water Mass`, `Lean Body Mass`, `Bone Mass`, `Basal Metabolic Rate`, and optional `Height` using deterministic `clientRecordId` values (never duplicates on re-sync).
+- **100% on-device history** — WAL-enabled SQLite database keeps all weigh-ins permanently on your phone, with an interactive trend chart (`7D`, `30D`, `90D`, `All`) and per-reading sync status.
+- **Adaptive Material 3 UI** — works cleanly on standard portrait and landscape Android phones, tablets, and foldables (bottom nav on compact widths, safe-area-aware navigation rail + dual-pane layout on wide screens).
+- **Built-in BLE GATT Inspector** — discover services, characteristics, and live raw hex frames directly from any scale and copy/share a diagnostic report to help add support for new scale models.
+
+## Scale Compatibility
+
+| Protocol / Family | Status | Notes |
+|---|---|---|
+| **Chipsea-BLE `0xFFF0` / `0xFFF1` / `0xFFF2` (`0xCA 0xA0 0xF3/F4`)** | **Verified on hardware** | Weight, body fat %, body water %, muscle %, bone mass, and BMI verified live on a Conair/WW `Chipsea-BLE` scale with Pixel Fold (Android 17). *Please verify bone mass unit against your scale LCD.* |
+| **Chipsea-BLE v1.0 / v1.1 (`0xCA 0x10 / 0x11`)** | Implemented (unit-tested) | Decodes single-frame and multi-packet live/history frames; sends user/time sync on `0xFFF2`. |
+| **Bluetooth SIG WSS / BCS (`0x181D` / `0x181B`)** | Implemented (unit-tested) | Standard adopted Weight Scale and Body Composition services. |
+| **Medisana / Trisa / Conair (`0x78B2` / `0x7802`)** | Implemented (unit-tested) | `0x8A21` weight, `0x8A22` body comp, `0x8A81` RTC sync. |
+| **Yunmai (`0xFFE0` / `0xFFE5`)** | Implemented (unit-tested) | `0x0D` framing with XOR checksum. |
+| **Lefu / Fitdays (`0xFFB0`)** | Implemented (unit-tested) | `AC 02` framing with checksum. |
+| **Other BLE scales** | Inspectable | Use **Scale → Inspect** to capture GATT services & raw hex packets and open an issue. |
+
+## Install
+
+### Option 1: GitHub Releases (recommended right now)
+1. Download the latest APK from the **Releases** page.
+2. Open it on your Android phone (Android 9 / API 28 or newer) and allow installing from your browser/files app if prompted.
+3. Open **Clear Weigh → Sync → Grant Permissions** to connect Health Connect.
+4. On Android 14+, go to **Settings → Security & privacy → Privacy controls → Health Connect → App permissions → Google Health (Fitbit)** and allow reading Body measurements.
+5. Open **Clear Weigh → Scale**, step onto your scale to wake it up, and tap **Scan → Pair & Connect**.
+
+### Option 2: Build from source
+```bash
+./gradlew testDebugUnitTest assembleDebug
+```
+To produce a signed release build (APK/AAB), create a gitignored `keystore.properties` in the repo root:
+```properties
+storeFile=path/to/upload.jks
+storePassword=YOUR_STORE_PASSWORD
+keyAlias=upload
+keyPassword=YOUR_KEY_PASSWORD
+```
+Then run:
+```bash
+./gradlew assembleRelease bundleRelease
+```
+
+## Privacy
+
+- All measurements and profile settings stay strictly on your device.
+- Debug BLE packet logging (`Log.d`) is gated behind `BuildConfig.DEBUG` and disabled in release builds.
+- Minimum-necessary Health Connect permissions: only `READ_WEIGHT` is requested for read-back verification, plus `WRITE_*` permissions for the metrics Clear Weigh exports.
+- Full policy: [Privacy Policy](https://mriganka13.github.io/clearweigh/privacy-policy.html) (matches the in-app **Health Data & Privacy** screen).
+
+## Helping Add Your Scale Model
+
+If your scale connects as **Unknown (Inspectable GATT)** or doesn't decode readings properly:
+1. Open **Clear Weigh → Scale → Inspect** next to your scale.
+2. Step onto the scale and wait for the reading to lock.
+3. Tap the **Copy** or **Share** icon in the **BLE GATT Inspector**.
+4. Open a GitHub Issue with the scale model number (from the bottom label), the diagnostic report, and the exact numbers displayed on your scale's screen.
+
+## License
+
+[MIT License](LICENSE)

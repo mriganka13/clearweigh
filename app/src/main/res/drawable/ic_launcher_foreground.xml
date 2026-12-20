@@ -1,0 +1,40 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Rounded scale platform -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M34,26 L74,26 C78.4,26 82,29.6 82,34 L82,74 C82,78.4 78.4,82 74,82 L34,82 C29.6,82 26,78.4 26,74 L26,34 C26,29.6 29.6,26 34,26 Z" />
+    <!-- Scale dial window -->
+    <path
+        android:fillColor="#FF0D5C63"
+        android:pathData="M40,34 L68,34 C70.2,34 72,35.8 72,38 L72,46 C72,48.2 70.2,50 68,50 L40,50 C37.8,50 36,48.2 36,46 L36,38 C36,35.8 37.8,34 40,34 Z" />
+    <!-- Dial arc -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M43,45 A11,11 0 0,1 65,45"
+        android:strokeWidth="2.4"
+        android:strokeColor="#FF7CE0D3"
+        android:strokeLineCap="round" />
+    <!-- Dial needle -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,46 L59.5,38.5"
+        android:strokeWidth="2.6"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+    <!-- Subtle heart-sync pulse at bottom -->
+    <path
+        android:fillColor="#FF14B8A6"
+        android:pathData="M54,73 C54,73 43,66.2 43,59.8 C43,56.5 45.6,54 48.6,54 C50.8,54 52.8,55.2 54,57 C55.2,55.2 57.2,54 59.4,54 C62.4,54 65,56.5 65,59.8 C65,66.2 54,73 54,73 Z" />
+    <!-- Tiny sync spark -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M47.5,61 L51,61 L52.6,58.3 L55,63.5 L56.8,61 L60.5,61"
+        android:strokeWidth="1.9"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
