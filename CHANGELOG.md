@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0 — 2026-12-20
+- Added one-tap **CSV export** in the **History** tab (uses Android Storage Access Framework — no extra storage permissions required; includes formula-injection-safe escaping and both `kg` and `lb` columns).
+- Clarified compatible hardware note in `README.md` to reference Weight Watchers (WW) by Conair descriptively.
+
 ## 1.0.0 — 2026-12-19
 - Initial open-source release of **Clear Weigh** (`io.github.mriganka13.clearweigh`).
 - Verified live capture and deduplication on Conair/WW `Chipsea-BLE` (`0xFFF0`/`0xFFF1`/`0xFFF2`, `0xCA 0xA0 0xF3/F4` 20-byte protocol).

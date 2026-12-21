@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material3.AlertDialog
@@ -71,6 +72,7 @@ fun HistoryScreen(
     isCompactHeight: Boolean = false,
     onSyncSingle: (ScaleMeasurement) -> Unit,
     onDeleteMeasurement: (ScaleMeasurement, Boolean) -> Unit,
+    onExportCsv: () -> Unit,
     contentPadding: PaddingValues,
 ) {
     var selectedRange by remember { mutableStateOf(HistoryRange.MONTH) }
@@ -138,6 +140,13 @@ fun HistoryScreen(
                     SectionHeader(
                         title = "Weight Trend",
                         subtitle = "${filtered.size} reading${if (filtered.size == 1) "" else "s"}",
+                        trailing = {
+                            OutlinedButton(onClick = onExportCsv) {
+                                Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Export CSV")
+                            }
+                        },
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     if (filtered.isNotEmpty()) {

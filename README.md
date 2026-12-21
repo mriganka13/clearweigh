@@ -2,7 +2,7 @@
 
 **Private, open-source Bluetooth scale sync for Android Health Connect & Google Health.**
 
-Clear Weigh connects directly to compatible Bluetooth Low Energy (BLE) smart scales, records weight and body composition locally on your phone, and syncs them to **Android Health Connect**—feeding **Google Health** (formerly Fitbit) and any other connected health app with no accounts, no cloud servers, and no ads.
+Clear Weigh connects directly to compatible Bluetooth Low Energy (BLE) smart scales—including select models sold as **Weight Watchers (WW) by Conair**—records weight and body composition locally on your phone, and syncs them to **Android Health Connect** (feeding **Google Health**, formerly Fitbit, and any other connected health app) with no accounts, no cloud servers, and no ads.
 
 > **Disclaimer:** Clear Weigh is an independent open-source project and is not affiliated with, endorsed by, or sponsored by WW International, Conair LLC, Chipsea, or Google.
 
@@ -10,7 +10,7 @@ Clear Weigh connects directly to compatible Bluetooth Low Energy (BLE) smart sca
 
 - **Reliable single-queue BLE engine** — uses explicit `TRANSPORT_LE`, serialized GATT operations, wake-up scanning, retry backoff, and deduplication of repeated scale packets.
 - **Health Connect integration** — immediately writes `Weight`, `Body Fat %`, `Body Water Mass`, `Lean Body Mass`, `Bone Mass`, `Basal Metabolic Rate`, and optional `Height` using deterministic `clientRecordId` values (never duplicates on re-sync).
-- **100% on-device history** — WAL-enabled SQLite database keeps all weigh-ins permanently on your phone, with an interactive trend chart (`7D`, `30D`, `90D`, `All`) and per-reading sync status.
+- **100% on-device history & CSV export** — WAL-enabled SQLite database keeps all weigh-ins permanently on your phone, with an interactive trend chart (`7D`, `30D`, `90D`, `All`), per-reading sync status, and one-tap CSV export (no storage permission required).
 - **Adaptive Material 3 UI** — works cleanly on standard portrait and landscape Android phones, tablets, and foldables (bottom nav on compact widths, safe-area-aware navigation rail + dual-pane layout on wide screens).
 - **Built-in BLE GATT Inspector** — discover services, characteristics, and live raw hex frames directly from any scale and copy/share a diagnostic report to help add support for new scale models.
 

@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.mriganka13.clearweigh.ble.BleStatus
 import io.github.mriganka13.clearweigh.ble.ScaleMeasurementAssembler
 import io.github.mriganka13.clearweigh.domain.ClearWeighCoordinator
+import io.github.mriganka13.clearweigh.domain.CsvExporter
 import io.github.mriganka13.clearweigh.health.HealthConnectAvailability
 import io.github.mriganka13.clearweigh.health.HealthConnectWeightPreview
 import io.github.mriganka13.clearweigh.model.BleDiagnosticSnapshot
@@ -17,6 +18,7 @@ import io.github.mriganka13.clearweigh.model.ScaleMeasurement
 import io.github.mriganka13.clearweigh.model.SyncStatus
 import io.github.mriganka13.clearweigh.model.UserPreferences
 import io.github.mriganka13.clearweigh.model.WeightUnit
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -27,6 +29,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.OutputStream
 import java.time.Instant
 import java.time.ZoneId
 
@@ -226,6 +230,30 @@ class MainViewModel(
             coordinator.deleteMeasurement(measurement, deleteFromHealthConnect)
             _events.tryEmit("Measurement deleted")
             refreshHealthConnect()
+        }
+    }
+
+    fun suggestedCsvFileName(): String = CsvExporter.suggestedFileName()
+
+    fun exportMeasurementsCsv(openStream: () -> OutputStream?) {
+        val snapshot = coordinator.measurementRepository.measurements.value
+        if (snapshot.isEmpty()) {
+            _events.tryEmit("No measurements to export")
+            return
+        }
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val csv = CsvExporter.export(snapshot)
+                    val stream = openStream() ?: error("Could not open destination file")
+                    stream.use { it.write(csv.toByteArray(Charsets.UTF_8)) }
+                }
+            }
+            if (result.isSuccess) {
+                _events.tryEmit("Exported ${snapshot.size} reading(s) to CSV")
+            } else {
+                _events.tryEmit(result.exceptionOrNull()?.message ?: "CSV export failed")
+            }
         }
     }
 

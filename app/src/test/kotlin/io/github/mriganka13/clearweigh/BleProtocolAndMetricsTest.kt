@@ -11,6 +11,7 @@ import io.github.mriganka13.clearweigh.ble.protocols.Medisana78b2Protocol
 import io.github.mriganka13.clearweigh.ble.protocols.ProtocolRegistry
 import io.github.mriganka13.clearweigh.ble.protocols.YunmaiFfe0Protocol
 import io.github.mriganka13.clearweigh.domain.BodyMetricsCalculator
+import io.github.mriganka13.clearweigh.domain.CsvExporter
 import io.github.mriganka13.clearweigh.model.ScaleProtocolType
 import io.github.mriganka13.clearweigh.model.WeightUnit
 import org.junit.Assert.assertArrayEquals
@@ -351,5 +352,39 @@ class BleProtocolAndMetricsTest {
         assertEquals(24.69, enriched.bmi!!, 0.05)
         assertEquals(44.0, enriched.bodyWaterMassKg!!, 0.01)
         assertEquals(64.0, enriched.leanBodyMassKg!!, 0.01)
+    }
+
+    @Test
+    fun csvExporter_formatsHeadersEscapingAndChronologicalOrder() {
+        val newer = io.github.mriganka13.clearweigh.model.ScaleMeasurement(
+            clientKey = "k2",
+            timestampEpochMillis = fixedNow.toEpochMilli() + 86_400_000L,
+            zoneOffsetSeconds = -18_000,
+            weightKg = 89.10,
+            bodyFatPercent = 33.1,
+            bmi = 34.0,
+            deviceName = "Chipsea, \"Pro\"",
+            protocolType = ScaleProtocolType.CHIPSEA_FFF0,
+            syncStatus = io.github.mriganka13.clearweigh.model.SyncStatus.SYNCED,
+        )
+        val older = io.github.mriganka13.clearweigh.model.ScaleMeasurement(
+            clientKey = "k1",
+            timestampEpochMillis = fixedNow.toEpochMilli(),
+            zoneOffsetSeconds = 0,
+            weightKg = 88.95,
+            deviceName = "=SUM(A1:A2)",
+            source = io.github.mriganka13.clearweigh.model.MeasurementSource.MANUAL,
+        )
+
+        val csv = CsvExporter.export(listOf(newer, older))
+        val lines = csv.trimEnd('\n').split('\n')
+        assertEquals(3, lines.size)
+        assertEquals(CsvExporter.HEADER, lines[0])
+        // Chronological order: older first
+        assertTrue(lines[1].startsWith("2026-12-19T14:00:00Z,88.95,196.10,"))
+        assertTrue(lines[1].contains("'=SUM(A1:A2)"))
+        assertTrue(lines[2].startsWith("2026-12-20T09:00:00-05:00,89.10,196.43,33.1,"))
+        assertTrue(lines[2].contains("\"Chipsea, \"\"Pro\"\"\""))
+        assertEquals("clearweigh-export-2026-12-19.csv", CsvExporter.suggestedFileName(fixedNow, ZoneOffset.UTC))
     }
 }

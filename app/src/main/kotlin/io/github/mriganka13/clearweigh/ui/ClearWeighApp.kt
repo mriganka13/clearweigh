@@ -88,6 +88,16 @@ fun ClearWeighApp(viewModel: MainViewModel) {
         }
     }
 
+    val exportCsvLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/csv"),
+    ) { uri ->
+        if (uri != null) {
+            viewModel.exportMeasurementsCsv {
+                context.contentResolver.openOutputStream(uri)
+            }
+        }
+    }
+
     fun runWithBlePermission(action: () -> Unit) {
         if (BlePermissions.hasAll(context)) {
             action()
@@ -183,6 +193,9 @@ fun ClearWeighApp(viewModel: MainViewModel) {
                             isCompactHeight = isCompactHeight,
                             onSyncSingle = { viewModel.syncSingle(it) },
                             onDeleteMeasurement = { m, deleteHc -> viewModel.deleteMeasurement(m, deleteHc) },
+                            onExportCsv = {
+                                exportCsvLauncher.launch(viewModel.suggestedCsvFileName())
+                            },
                             contentPadding = innerPadding,
                         )
                         AppDestination.SYNC -> SyncScreen(
