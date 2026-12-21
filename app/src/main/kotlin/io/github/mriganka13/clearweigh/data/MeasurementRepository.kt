@@ -13,6 +13,7 @@ import io.github.mriganka13.clearweigh.data.MeasurementDatabaseHelper.Companion.
 import io.github.mriganka13.clearweigh.data.MeasurementDatabaseHelper.Companion.COL_DEVICE_ADDRESS
 import io.github.mriganka13.clearweigh.data.MeasurementDatabaseHelper.Companion.COL_DEVICE_NAME
 import io.github.mriganka13.clearweigh.data.MeasurementDatabaseHelper.Companion.COL_HEIGHT_CM
+import io.github.mriganka13.clearweigh.data.MeasurementDatabaseHelper.Companion.COL_HEIGHT_FROM_SCALE
 import io.github.mriganka13.clearweigh.data.MeasurementDatabaseHelper.Companion.COL_ID
 import io.github.mriganka13.clearweigh.data.MeasurementDatabaseHelper.Companion.COL_IMPEDANCE_OHM
 import io.github.mriganka13.clearweigh.data.MeasurementDatabaseHelper.Companion.COL_LAST_SYNCED_MS
@@ -73,6 +74,7 @@ class MeasurementRepository(context: Context) {
                 bmi = measurement.bmi ?: existing.bmi,
                 impedanceOhm = measurement.impedanceOhm ?: existing.impedanceOhm,
                 heightCm = measurement.heightCm ?: existing.heightCm,
+                heightFromScale = measurement.heightFromScale || existing.heightFromScale,
                 scaleUserId = measurement.scaleUserId ?: existing.scaleUserId,
                 rawHex = listOfNotNull(existing.rawHex, measurement.rawHex).distinct().joinToString(" | ").ifBlank { null },
                 syncStatus = SyncStatus.PENDING,
@@ -172,6 +174,7 @@ class MeasurementRepository(context: Context) {
         putOptionalDouble(COL_BMI, bmi)
         putOptionalDouble(COL_IMPEDANCE_OHM, impedanceOhm)
         putOptionalDouble(COL_HEIGHT_CM, heightCm)
+        put(COL_HEIGHT_FROM_SCALE, if (heightFromScale) 1 else 0)
         if (scaleUserId != null) put(COL_SCALE_USER_ID, scaleUserId) else putNull(COL_SCALE_USER_ID)
         put(COL_SOURCE, source.name)
         if (protocolType != null) put(COL_PROTOCOL, protocolType.name) else putNull(COL_PROTOCOL)
@@ -204,6 +207,7 @@ class MeasurementRepository(context: Context) {
         bmi = getOptionalDouble(COL_BMI),
         impedanceOhm = getOptionalDouble(COL_IMPEDANCE_OHM),
         heightCm = getOptionalDouble(COL_HEIGHT_CM),
+        heightFromScale = getOptionalInt(COL_HEIGHT_FROM_SCALE) == 1,
         scaleUserId = getOptionalInt(COL_SCALE_USER_ID),
         source = runCatching { MeasurementSource.valueOf(getString(getColumnIndexOrThrow(COL_SOURCE))) }
             .getOrDefault(MeasurementSource.BLE_SCALE),

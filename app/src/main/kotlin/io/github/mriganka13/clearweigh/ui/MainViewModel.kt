@@ -43,6 +43,7 @@ data class MainUiState(
     val healthAvailability: HealthConnectAvailability = HealthConnectAvailability.NotSupported,
     val grantedHealthPermissions: Set<String> = emptySet(),
     val healthConnectWeights: List<HealthConnectWeightPreview> = emptyList(),
+    val consecutivePermissionCancels: Int = 0,
     val isSyncing: Boolean = false,
 ) {
     val hasHealthWriteWeightPermission: Boolean
@@ -56,6 +57,7 @@ private data class HealthUiState(
     val availability: HealthConnectAvailability = HealthConnectAvailability.NotSupported,
     val grantedPermissions: Set<String> = emptySet(),
     val recentWeights: List<HealthConnectWeightPreview> = emptyList(),
+    val consecutivePermissionCancels: Int = 0,
     val isSyncing: Boolean = false,
 )
 
@@ -88,6 +90,7 @@ class MainViewModel(
             healthAvailability = hc.availability,
             grantedHealthPermissions = hc.grantedPermissions,
             healthConnectWeights = hc.recentWeights,
+            consecutivePermissionCancels = hc.consecutivePermissionCancels,
             isSyncing = hc.isSyncing,
         )
     }.stateIn(
@@ -106,7 +109,7 @@ class MainViewModel(
         }
     }
 
-    fun refreshHealthConnect() {
+    fun refreshHealthConnect(forceReadPreviews: Boolean = false) {
         viewModelScope.launch {
             val availability = coordinator.healthConnectManager.checkAvailability()
             val granted = if (availability == HealthConnectAvailability.Available) {
@@ -114,19 +117,55 @@ class MainViewModel(
             } else {
                 emptySet()
             }
-            val previews = if (availability == HealthConnectAvailability.Available) {
+            val shouldRead = availability == HealthConnectAvailability.Available &&
+                (coordinator.preferences.value.autoSyncEnabled || forceReadPreviews)
+            val previews = if (shouldRead) {
                 coordinator.healthConnectManager.readRecentWeights()
-            } else {
+            } else if (!coordinator.preferences.value.autoSyncEnabled) {
                 emptyList()
+            } else {
+                healthState.value.recentWeights
             }
-            healthState.update {
-                it.copy(
+            healthState.update { current ->
+                val resetCancels = granted.containsAll(allHealthPermissions) ||
+                    granted.size > current.grantedPermissions.size
+                current.copy(
                     availability = availability,
                     grantedPermissions = granted,
                     recentWeights = previews,
+                    consecutivePermissionCancels = if (resetCancels) 0 else current.consecutivePermissionCancels,
                 )
             }
         }
+    }
+
+    fun recordHealthPermissionResult(granted: Set<String>, previousGranted: Set<String>) {
+        var cancelsAfter = 0
+        healthState.update { current ->
+            val updatedCancels = when {
+                granted.containsAll(allHealthPermissions) || granted.size > previousGranted.size -> 0
+                granted == previousGranted -> current.consecutivePermissionCancels + 1
+                else -> current.consecutivePermissionCancels
+            }
+            cancelsAfter = updatedCancels
+            current.copy(
+                grantedPermissions = granted,
+                consecutivePermissionCancels = updatedCancels,
+            )
+        }
+        refreshHealthConnect()
+        when {
+            granted.containsAll(allHealthPermissions) || granted.size > previousGranted.size ->
+                notify("Health Connect permissions updated")
+            cancelsAfter >= 2 ->
+                notify("Permissions cancelled twice — tap Manage access to enable in Health Connect settings")
+            granted == previousGranted && !granted.containsAll(allHealthPermissions) ->
+                notify("Health Connect permission request cancelled")
+        }
+    }
+
+    fun resetPermissionCancelCount() {
+        healthState.update { it.copy(consecutivePermissionCancels = 0) }
     }
 
     fun notify(message: String) {

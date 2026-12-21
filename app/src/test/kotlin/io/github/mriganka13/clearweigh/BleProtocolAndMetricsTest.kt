@@ -352,6 +352,17 @@ class BleProtocolAndMetricsTest {
         assertEquals(24.69, enriched.bmi!!, 0.05)
         assertEquals(44.0, enriched.bodyWaterMassKg!!, 0.01)
         assertEquals(64.0, enriched.leanBodyMassKg!!, 0.01)
+        assertFalse(enriched.heightFromScale)
+
+        val assembler = ScaleMeasurementAssembler(zoneIdProvider = { ZoneOffset.UTC })
+        val sigFrame = BluetoothSigProtocol().parse(
+            BleUuids.SERVICE_WEIGHT_SCALE,
+            BleUuids.CHAR_WEIGHT_MEASUREMENT,
+            ByteCodec.fromHex("0E FC 3A EA 07 0C 13 08 0F 00 02 F2 00 E6 06"),
+            ctx,
+        )!!
+        val fromScale = assembler.ingest(sigFrame, "SIG Scale", "11:22:33:44:55:66", receivedAtMillis = 2_000L)!!
+        assertTrue(fromScale.heightFromScale)
     }
 
     @Test

@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -19,6 +20,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import io.github.mriganka13.clearweigh.ui.components.SurfaceCard
 import io.github.mriganka13.clearweigh.ui.theme.ClearWeighTheme
@@ -42,6 +45,10 @@ class PermissionsRationaleActivity : ComponentActivity() {
 
 @Composable
 private fun PrivacyRationaleScreen(onClose: () -> Unit) {
+    val uriHandler = LocalUriHandler.current
+    val repoUrl = "https://github.com/mriganka13/clearweigh"
+    val policyUrl = "https://mriganka13.github.io/clearweigh/privacy-policy.html"
+
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
         Column(
             modifier = Modifier
@@ -57,7 +64,7 @@ private fun PrivacyRationaleScreen(onClose: () -> Unit) {
                 color = MaterialTheme.colorScheme.onBackground,
             )
             Text(
-                text = "Effective date: December 19, 2026",
+                text = "Effective date: December 19, 2026  •  Package: io.github.mriganka13.clearweigh",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -75,7 +82,7 @@ private fun PrivacyRationaleScreen(onClose: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Health Connect Permissions", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        text = "• Write Weight, Body Fat, Body Water Mass, Lean Body Mass, Bone Mass, Basal Metabolic Rate, and optional Height: used solely to save measurements you record in Clear Weigh into Android Health Connect so apps you authorize (such as Google Health / Fitbit) can access them.\n\n• Read Weight: used solely to display recent weight entries inside the Sync tab so you can confirm that syncing succeeded.\n\nClear Weigh never sells, rents, or shares Health Connect data for advertising, marketing, or data-brokerage purposes.",
+                        text = "• Write Weight, Body Fat, Body Water Mass, Lean Body Mass, Bone Mass, Basal Metabolic Rate, and optional Height: used solely to save measurements you record in Clear Weigh into Android Health Connect so apps you authorize (such as Google Health / Fitbit) can access them.\n\n• Read Weight: used solely to display recent weight entries inside the Sync tab so you can confirm that syncing succeeded.\n\nClear Weigh never sells, rents, or shares Health Connect data for advertising, marketing, or data-brokerage purposes. Clear Weigh adheres to the Google Play Health Connect Limited Use requirements.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -93,6 +100,16 @@ private fun PrivacyRationaleScreen(onClose: () -> Unit) {
             }
             SurfaceCard {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Diagnostics & Logging", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = "Debug Bluetooth packet logging to Android system logs is disabled in release builds. The in-app BLE GATT Inspector only records packets locally when connected and never transmits them anywhere unless you explicitly tap Copy or Share.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            SurfaceCard {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Data Retention & Deletion", style = MaterialTheme.typography.titleMedium)
                     Text(
                         text = "You can delete any reading in the History tab (with an option to also remove it from Health Connect), revoke Health Connect permissions anytime in Android Settings > Health Connect, or uninstall Clear Weigh to remove all locally stored data.",
@@ -103,11 +120,23 @@ private fun PrivacyRationaleScreen(onClose: () -> Unit) {
             }
             SurfaceCard {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Contact & Full Policy", style = MaterialTheme.typography.titleMedium)
+                    Text("Contact & Source Code", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        text = "https://mriganka13.github.io/clearweigh/privacy-policy.html\nSource: https://github.com/mriganka13/clearweigh",
-                        style = MaterialTheme.typography.bodySmall,
+                        text = "Source code & issue tracker: $repoUrl",
+                        style = MaterialTheme.typography.bodySmall.copy(textDecoration = TextDecoration.Underline),
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.clickable { runCatching { uriHandler.openUri(repoUrl) } },
+                    )
+                    Text(
+                        text = "Questions about this policy can be submitted via GitHub Issues on the repository above.",
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = "Hosted policy: $policyUrl",
+                        style = MaterialTheme.typography.bodySmall.copy(textDecoration = TextDecoration.Underline),
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.clickable { runCatching { uriHandler.openUri(policyUrl) } },
                     )
                 }
             }

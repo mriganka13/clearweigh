@@ -56,13 +56,13 @@ Clear Weigh is an independent open-source project and is not affiliated with, en
 
 ---
 
-## Release Notes (`What's new` for v1.1.1 — ≤500 chars)
+## Release Notes (`What's new` for v1.1.2 — ≤500 chars)
 
 ```text
-• Improved BLE GATT Inspector instructions on the Scale tab.
-• Includes one-tap CSV export (in both kg and lb) from the History tab.
-• Direct Android Health Connect sync for Weight, Body Fat, Body Water Mass, Lean Body Mass, Bone Mass, BMR, and optional Height.
-• Verified support for Chipsea-BLE 0xFFF0/0xFFF1/0xFFF2 (0xCA 0xA0) scales, plus standard Bluetooth SIG WSS/BCS and common vendor protocols.
+• Improved Health Connect compliance: full privacy policy parity (including Limited Use & Diagnostics), source app name/icon attribution, and Manage access guidance.
+• Accurate HeightRecord metadata (manual profile vs. scale-measured, SQLite v2 migration).
+• Added Android 13 update-flow extras, double-cancel fallback, and neutral in-app wording.
+• Includes CSV export (kg & lb) and Chipsea-BLE 0xFFF0/0xFFF1/0xFFF2 support.
 ```
 
 ---

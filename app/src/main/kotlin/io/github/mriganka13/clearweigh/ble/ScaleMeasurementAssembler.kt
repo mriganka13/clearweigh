@@ -81,6 +81,7 @@ class ScaleMeasurementAssembler(
                     bmi = frame.bmi,
                     impedanceOhm = frame.impedanceOhm,
                     heightCm = frame.heightCm,
+                    heightFromScale = frame.heightCm != null,
                     scaleUserId = frame.scaleUserId,
                     source = MeasurementSource.BLE_SCALE,
                     protocolType = frame.protocolType,
@@ -157,6 +158,7 @@ class ScaleMeasurementAssembler(
             bmi = frame.bmi ?: bmi,
             impedanceOhm = frame.impedanceOhm ?: impedanceOhm,
             heightCm = frame.heightCm ?: heightCm,
+            heightFromScale = if (frame.heightCm != null) true else heightFromScale,
             scaleUserId = frame.scaleUserId ?: scaleUserId,
             rawHex = combinedHex.ifBlank { null },
         )

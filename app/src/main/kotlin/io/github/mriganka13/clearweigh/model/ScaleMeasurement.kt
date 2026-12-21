@@ -30,6 +30,7 @@ data class ScaleMeasurement(
     val bmi: Double? = null,
     val impedanceOhm: Double? = null,
     val heightCm: Double? = null,
+    val heightFromScale: Boolean = false,
     val scaleUserId: Int? = null,
     val source: MeasurementSource = MeasurementSource.BLE_SCALE,
     val protocolType: ScaleProtocolType? = null,

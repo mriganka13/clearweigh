@@ -2,6 +2,8 @@ package io.github.mriganka13.clearweigh.health
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.drawable.Drawable
 import android.net.Uri
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.permission.HealthPermission
@@ -38,6 +40,23 @@ data class HealthConnectWeightPreview(
     val weightKg: Double,
     val originPackage: String,
 )
+
+data class SourceAppAttribution(
+    val label: String,
+    val icon: Drawable?,
+)
+
+fun resolveSourceApp(context: Context, packageName: String): SourceAppAttribution =
+    try {
+        val pm = context.packageManager
+        val appInfo = pm.getApplicationInfo(packageName, 0)
+        SourceAppAttribution(
+            label = pm.getApplicationLabel(appInfo).toString(),
+            icon = pm.getApplicationIcon(appInfo),
+        )
+    } catch (_: PackageManager.NameNotFoundException) {
+        SourceAppAttribution(label = packageName, icon = null)
+    }
 
 data class HealthSyncResult(
     val success: Boolean,
@@ -221,12 +240,23 @@ class HealthConnectSyncManager(private val context: Context) {
         if (prefs.syncHeight) {
             measurement.heightCm?.takeIf { it in 50.0..260.0 }?.let { cm ->
                 if (HealthPermission.getWritePermission(HeightRecord::class) in granted) {
+                    val heightMetadata = if (
+                        measurement.heightFromScale &&
+                        measurement.source == MeasurementSource.BLE_SCALE
+                    ) {
+                        metadataFor("height")
+                    } else {
+                        Metadata.manualEntry(
+                            clientRecordId = "${measurement.clientKey}:height",
+                            clientRecordVersion = version,
+                        )
+                    }
                     records.add(
                         HeightRecord(
                             time = time,
                             zoneOffset = zoneOffset,
                             height = Length.meters(cm / 100.0),
-                            metadata = metadataFor("height"),
+                            metadata = heightMetadata,
                         ),
                     )
                 }
@@ -305,8 +335,10 @@ class HealthConnectSyncManager(private val context: Context) {
 
     fun buildPlayStoreIntent(): Intent =
         Intent(Intent.ACTION_VIEW).apply {
-            data = Uri.parse("market://details?id=$providerPackage")
+            data = Uri.parse("market://details?id=$providerPackage&url=healthconnect%3A%2F%2Fonboarding")
             setPackage("com.android.vending")
+            putExtra("overlay", true)
+            putExtra("callerId", context.packageName)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
 }

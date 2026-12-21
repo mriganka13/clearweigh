@@ -187,7 +187,7 @@ fun ScaleScreen(
                     if (devices.isEmpty()) {
                         Text(
                             text = when {
-                                isScanning && !showAllBle -> "Listening for scales… toggle \"Show all nearby\" if your WW model uses an unnamed BLE beacon."
+                                isScanning && !showAllBle -> "Listening for scales… toggle \"Show all nearby\" if your scale uses an unnamed BLE beacon."
                                 uiState.discoveredDevices.isNotEmpty() && !showAllBle -> "${uiState.discoveredDevices.size} other BLE device(s) hidden. Toggle above to view all."
                                 else -> "Tap Scan while standing on or tapping your scale awake."
                             },
@@ -225,7 +225,7 @@ fun ScaleScreen(
                     subtitle = if (diag.deviceAddress != null) {
                         "${diag.deviceName ?: "(unnamed)"} • ${diag.detectedProtocol?.shortLabel ?: "Pending"}"
                     } else {
-                        "Captures exact UUIDs & raw hex for any WW scale model"
+                        "Captures exact UUIDs & raw hex for any BLE scale model"
                     },
                     trailing = {
                         Row {

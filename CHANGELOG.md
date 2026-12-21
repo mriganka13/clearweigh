@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.2 — 2026-12-20
+- Brought in-app **Privacy Rationale** (`PermissionsRationaleActivity`) into verbatim parity with `docs/privacy-policy.html` (package ID, Health Connect Limited Use clause, **Diagnostics & Logging**, and clickable GitHub/policy links).
+- Added source app **name and icon attribution** (`PackageManager.getApplicationInfo`, no `QUERY_ALL_PACKAGES`) in **Sync → Recent in Health Connect**.
+- Added `height_from_scale` provenance tracking (SQLite `DB_VERSION = 2` migration) so `HeightRecord` uses `Metadata.manualEntry` for manual profile heights and `Metadata.autoRecorded(Device.TYPE_SCALE)` only for scale-measured heights.
+- Updated Android ≤13 Health Connect Play Store redirect with `url=healthconnect://onboarding`, `overlay`, and `callerId` extras.
+- Added double-cancel permission fallback banner with **Manage access**, updated **Choose data to share** / **Manage access** labels, renamed the sync toggle to **Sync with Health Connect** (pauses automatic preview reads when toggled off), and neutralized remaining `"WW"` UI strings.
+- Expanded `README.md` with clickable **Releases** links and novice-friendly Android APK installation instructions.
+
 ## 1.1.1 — 2026-12-20
 - Clarified **BLE GATT Inspector** instructions in the **Scale** tab so users tap **Inspect** in the app (next to their discovered scale or **Inspect GATT** on their paired scale) rather than looking for a button on the scale itself.
 - Added Google Play Store graphics (`play-store/icon-512x512.png`, `play-store/feature-graphic-1024x500.png`) and ready-to-paste store listing & compliance copy (`play-store/STORE_LISTING.md`).

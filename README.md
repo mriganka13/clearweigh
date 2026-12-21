@@ -29,11 +29,27 @@ Clear Weigh connects directly to compatible Bluetooth Low Energy (BLE) smart sca
 ## Install
 
 ### Option 1: GitHub Releases (recommended right now)
-1. Download the latest APK from the **Releases** page.
-2. Open it on your Android phone (Android 9 / API 28 or newer) and allow installing from your browser/files app if prompted.
-3. Open **Clear Weigh → Sync → Grant Permissions** to connect Health Connect.
-4. On Android 14+, go to **Settings → Security & privacy → Privacy controls → Health Connect → App permissions → Google Health (Fitbit)** and allow reading Body measurements.
-5. Open **Clear Weigh → Scale**, step onto your scale to wake it up, and tap **Scan → Pair & Connect**.
+
+1. **Find and download the APK**
+   - Go directly to the [**Latest Release page**](https://github.com/mriganka13/clearweigh/releases/latest) (or browse all versions on the [**Releases page**](https://github.com/mriganka13/clearweigh/releases)).
+   - *Finding it manually from this repo:* on desktop, click **Releases** in the right-hand sidebar; on mobile, scroll down past the file list to **Releases**.
+   - Expand **Assets** (if collapsed) and tap the file ending in **`.apk`** (for example, `ClearWeigh-v1.1.2.apk`). You do **not** need the *Source code (zip)* or *Source code (tar.gz)* files.
+   - If your browser asks whether to keep the file because it might be harmful, confirm **Download anyway** / **Keep** (Android shows this warning for any `.apk` downloaded outside Google Play).
+
+2. **Install the APK on your Android phone (Android 9 or newer)**
+   - Once the download finishes, tap the notification or open your **Files** app → **Downloads** and tap the `.apk` file.
+   - If Android says your browser or Files app *"isn't allowed to install unknown apps"*, tap **Settings**, toggle on **Allow from this source**, press **Back**, and tap **Install**. *(You can turn that toggle back off afterward if you prefer.)*
+   - If **Google Play Protect** displays a prompt about installing an unrecognized app, tap **More details** → **Install anyway** (this happens only because the app is not yet on the Play Store).
+   - Tap **Open** when installation finishes. *(Note: some work/school-managed phones block sideloaded APKs.)*
+
+3. **First-time setup in Clear Weigh**
+   - Open **Clear Weigh → Sync → Grant Permissions** to connect **Android Health Connect**.
+   - On Android 14+, go to **Settings → Security & privacy → Privacy controls → Health Connect → App permissions → Google Health (Fitbit)** and allow reading Body measurements.
+   - Open **Clear Weigh → Scale**, step onto your scale to wake it up, and tap **Scan**, then **Pair & Connect** next to your scale.
+
+> **Updating to a newer version later:** Download the new `.apk` from the Releases page and install it directly over your existing app—do **not** uninstall first. Your saved weigh-in history stays intact when upgrading between official releases signed with the same key. (You can also back up anytime via **History → Export CSV**.)
+
+> **Optional verification:** If you want to verify the download wasn't altered, compare its SHA-256 checksum against the hash listed in the release notes.
 
 ### Option 2: Build from source
 ```bash

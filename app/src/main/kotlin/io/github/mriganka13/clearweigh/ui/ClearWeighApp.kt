@@ -66,6 +66,7 @@ fun ClearWeighApp(viewModel: MainViewModel) {
     val snackbarHostState = remember { SnackbarHostState() }
     var currentDest by rememberSaveable { mutableStateOf(AppDestination.WEIGH) }
     var pendingBleAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var previousGrantedHealth by remember { mutableStateOf<Set<String>>(emptySet()) }
 
     val blePermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions(),
@@ -82,10 +83,7 @@ fun ClearWeighApp(viewModel: MainViewModel) {
     val healthPermissionLauncher = rememberLauncherForActivityResult(
         contract = PermissionController.createRequestPermissionResultContract(),
     ) { granted ->
-        viewModel.refreshHealthConnect()
-        if (granted.isNotEmpty()) {
-            viewModel.notify("Health Connect permissions updated")
-        }
+        viewModel.recordHealthPermissionResult(granted, previousGrantedHealth)
     }
 
     val exportCsvLauncher = rememberLauncherForActivityResult(
@@ -202,6 +200,7 @@ fun ClearWeighApp(viewModel: MainViewModel) {
                             uiState = uiState,
                             isExpanded = isExpanded,
                             onRequestHealthPermissions = {
+                                previousGrantedHealth = uiState.grantedHealthPermissions
                                 runCatching {
                                     healthPermissionLauncher.launch(viewModel.allHealthPermissions)
                                 }.onFailure {
@@ -209,6 +208,7 @@ fun ClearWeighApp(viewModel: MainViewModel) {
                                 }
                             },
                             onOpenHealthConnectSettings = {
+                                viewModel.resetPermissionCancelCount()
                                 runCatching {
                                     context.startActivity(viewModel.healthConnectSettingsIntent())
                                 }.onFailure {
@@ -232,6 +232,7 @@ fun ClearWeighApp(viewModel: MainViewModel) {
                                 }
                             },
                             onRefreshHealthStatus = { viewModel.refreshHealthConnect() },
+                            onReloadHealthPreviews = { viewModel.refreshHealthConnect(forceReadPreviews = true) },
                             onSyncAllPending = { viewModel.syncAllPending() },
                             onToggleAutoSync = { viewModel.setAutoSync(it) },
                             onToggleSyncBodyComp = { viewModel.setSyncBodyComposition(it) },

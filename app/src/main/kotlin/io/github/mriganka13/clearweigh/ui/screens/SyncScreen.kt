@@ -1,5 +1,6 @@
 package io.github.mriganka13.clearweigh.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +16,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -32,6 +38,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -46,6 +53,7 @@ import androidx.health.connect.client.records.LeanBodyMassRecord
 import androidx.health.connect.client.records.WeightRecord
 import io.github.mriganka13.clearweigh.domain.BodyMetricsCalculator
 import io.github.mriganka13.clearweigh.health.HealthConnectAvailability
+import io.github.mriganka13.clearweigh.health.resolveSourceApp
 import io.github.mriganka13.clearweigh.ui.MainUiState
 import io.github.mriganka13.clearweigh.ui.components.SectionHeader
 import io.github.mriganka13.clearweigh.ui.components.SurfaceCard
@@ -61,6 +69,7 @@ fun SyncScreen(
     onOpenHealthConnectSettings: () -> Unit,
     onInstallOrUpdateHealthConnect: () -> Unit,
     onRefreshHealthStatus: () -> Unit,
+    onReloadHealthPreviews: () -> Unit,
     onSyncAllPending: () -> Unit,
     onToggleAutoSync: (Boolean) -> Unit,
     onToggleSyncBodyComp: (Boolean) -> Unit,
@@ -112,12 +121,12 @@ fun SyncScreen(
                         when (uiState.healthAvailability) {
                             HealthConnectAvailability.Available -> {
                                 Button(onClick = onRequestHealthPermissions) {
-                                    Text(if (uiState.hasHealthWriteWeightPermission) "Update Permissions" else "Grant Permissions")
+                                    Text(if (uiState.hasHealthWriteWeightPermission) "Update permissions" else "Choose data to share")
                                 }
                                 OutlinedButton(onClick = onOpenHealthConnectSettings) {
                                     Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Settings")
+                                    Text("Manage access")
                                 }
                             }
                             HealthConnectAvailability.UpdateRequired -> {
@@ -126,6 +135,28 @@ fun SyncScreen(
                                 }
                             }
                             HealthConnectAvailability.NotSupported -> Unit
+                        }
+                    }
+                }
+            }
+
+            if (uiState.consecutivePermissionCancels >= 2 && !uiState.hasHealthWriteWeightPermission) {
+                SurfaceCard(containerColor = MaterialTheme.colorScheme.secondaryContainer) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "Re-enable in Health Connect",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        )
+                        Text(
+                            text = "Permissions were cancelled twice in a row. Open Health Connect settings to enable Clear Weigh manually.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        )
+                        Button(onClick = onOpenHealthConnectSettings) {
+                            Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Manage access")
                         }
                     }
                 }
@@ -181,8 +212,8 @@ fun SyncScreen(
                     }
                     HorizontalDivider()
                     ToggleRow(
-                        title = "Auto-sync after weigh-in",
-                        subtitle = "Immediately push each captured reading to Health Connect",
+                        title = "Sync with Health Connect",
+                        subtitle = "Automatically sync weigh-ins and refresh recent entries. Turn off to pause syncing.",
                         checked = prefs.autoSyncEnabled,
                         onCheckedChange = onToggleAutoSync,
                     )
@@ -223,17 +254,20 @@ fun SyncScreen(
                         title = "Recent in Health Connect",
                         subtitle = "Read back to confirm sync",
                         trailing = {
-                            FilledTonalButton(onClick = onRefreshHealthStatus) {
+                            FilledTonalButton(onClick = onReloadHealthPreviews) {
                                 Text("Reload")
                             }
                         },
                     )
                     if (uiState.healthConnectWeights.isEmpty()) {
                         Text(
-                            text = if (HealthPermission.getReadPermission(WeightRecord::class) in granted) {
-                                "No weight records found in the past 30 days."
-                            } else {
-                                "Grant Read Weight permission to preview entries stored in Health Connect."
+                            text = when {
+                                HealthPermission.getReadPermission(WeightRecord::class) !in granted ->
+                                    "Grant Read Weight permission to preview entries stored in Health Connect."
+                                !prefs.autoSyncEnabled ->
+                                    "Sync is paused — turn on Sync with Health Connect above (or tap Reload) to preview recent entries."
+                                else ->
+                                    "No weight records found in the past 30 days."
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -243,6 +277,7 @@ fun SyncScreen(
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Column {
                                     Text(
@@ -255,11 +290,7 @@ fun SyncScreen(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
-                                Text(
-                                    text = row.originPackage.substringAfterLast('.'),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
+                                OriginAttributionBadge(packageName = row.originPackage)
                             }
                         }
                     }
@@ -331,5 +362,42 @@ private fun ToggleRow(
         }
         Spacer(modifier = Modifier.width(12.dp))
         Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
+@Composable
+private fun OriginAttributionBadge(packageName: String) {
+    val context = LocalContext.current
+    val attribution = remember(packageName) { resolveSourceApp(context, packageName) }
+    val bitmap = remember(attribution.icon) {
+        attribution.icon?.let { drawable ->
+            runCatching { drawable.toBitmap(width = 48, height = 48).asImageBitmap() }.getOrNull()
+        }
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (bitmap != null) {
+            Image(
+                bitmap = bitmap,
+                contentDescription = null,
+                modifier = Modifier
+                    .size(18.dp)
+                    .clip(RoundedCornerShape(4.dp)),
+            )
+        } else {
+            Icon(
+                imageVector = Icons.Rounded.HealthAndSafety,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        Text(
+            text = attribution.label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

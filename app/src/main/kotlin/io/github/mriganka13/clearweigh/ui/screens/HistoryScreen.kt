@@ -112,7 +112,7 @@ fun HistoryScreen(
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    text = "Weigh in using your WW scale or add a manual entry from the Weigh tab.",
+                    text = "Weigh in using your Bluetooth scale or add a manual entry from the Weigh tab.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

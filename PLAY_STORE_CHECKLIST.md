@@ -6,7 +6,8 @@ This checklist covers everything left after publishing `Clear Weigh` (`io.github
 - [x] Neutral, trademark-clean app name & package ID (`io.github.mriganka13.clearweigh`).
 - [x] Minimum-necessary Health Connect permissions (`READ_WEIGHT` + 7 `WRITE_*` only; unused `READ_*` removed).
 - [x] `PermissionsRationaleActivity` and `ViewPermissionUsageActivity` manifest alias wired for Android 9–17.
-- [x] In-app privacy rationale matches `docs/privacy-policy.html` verbatim.
+- [x] In-app privacy rationale matches `docs/privacy-policy.html` verbatim (including package ID, Limited Use clause, Diagnostics & Logging, and clickable links).
+- [x] Health Connect UX & metadata guidelines applied (source app name/icon attribution, `HeightRecord` manual vs scale recording method, Android ≤13 Play Store update intent extras, double-cancel fallback with `Manage access`, paused sync toggle, neutral in-app wording).
 - [x] Raw BLE packet `Log.d` gated behind `BuildConfig.DEBUG` (disabled in release builds).
 - [x] `targetSdk = 36` (meets Google Play's Android 16 requirement for new apps).
 - [x] Adaptive layouts verified for compact portrait phones (360dp+), landscape phones with cutouts, tablets, and foldables.
@@ -30,7 +31,8 @@ This checklist covers everything left after publishing `Clear Weigh` (`io.github
 ## 3. Play Console Forms
 - [ ] Developer account (\$25 one-time + identity verification).
 - [ ] **Health apps declaration:** Declare Health Connect usage (Fitness & wellness / Body measurements).
-- [ ] **Health Connect permission justifications:**
+- [ ] **Health Connect permission justifications** *(prepare a short screen recording if Play Console requests a demo)*:
+  - Double-check whether to keep `WRITE_HEIGHT` (currently optional & default off, tagged as manual entry when sourced from profile) and be ready to demonstrate `READ_WEIGHT` via the **Sync → Recent in Health Connect** preview.
   - `READ_WEIGHT`: Displays recent weight entries inside the Sync tab to confirm successful syncs.
   - `WRITE_WEIGHT` / `BODY_FAT` / `BODY_WATER_MASS` / `LEAN_BODY_MASS` / `BONE_MASS` / `BASAL_METABOLIC_RATE` / `HEIGHT`: Saves measurements captured from the user's Bluetooth scale (or manual entry) into Health Connect so apps the user authorizes (such as Google Health / Fitbit) can read them.
 - [ ] **Data safety form:** No data collected or shared off-device; data processed locally on-device only; users can delete records inside the app and revoke permissions anytime.

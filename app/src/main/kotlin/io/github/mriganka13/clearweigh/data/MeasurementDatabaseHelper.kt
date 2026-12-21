@@ -35,6 +35,7 @@ class MeasurementDatabaseHelper(context: Context) : SQLiteOpenHelper(
                 $COL_BMI REAL,
                 $COL_IMPEDANCE_OHM REAL,
                 $COL_HEIGHT_CM REAL,
+                $COL_HEIGHT_FROM_SCALE INTEGER NOT NULL DEFAULT 0,
                 $COL_SCALE_USER_ID INTEGER,
                 $COL_SOURCE TEXT NOT NULL,
                 $COL_PROTOCOL TEXT,
@@ -56,12 +57,16 @@ class MeasurementDatabaseHelper(context: Context) : SQLiteOpenHelper(
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // Initial v1 schema; add incremental ALTER TABLE migrations here in future versions.
+        if (oldVersion < 2) {
+            db.execSQL(
+                "ALTER TABLE $TABLE_MEASUREMENTS ADD COLUMN $COL_HEIGHT_FROM_SCALE INTEGER NOT NULL DEFAULT 0",
+            )
+        }
     }
 
     companion object {
         const val DB_NAME = "clearweigh.db"
-        const val DB_VERSION = 1
+        const val DB_VERSION = 2
         const val TABLE_MEASUREMENTS = "measurements"
 
         const val COL_ID = "id"
@@ -80,6 +85,7 @@ class MeasurementDatabaseHelper(context: Context) : SQLiteOpenHelper(
         const val COL_BMI = "bmi"
         const val COL_IMPEDANCE_OHM = "impedance_ohm"
         const val COL_HEIGHT_CM = "height_cm"
+        const val COL_HEIGHT_FROM_SCALE = "height_from_scale"
         const val COL_SCALE_USER_ID = "scale_user_id"
         const val COL_SOURCE = "source"
         const val COL_PROTOCOL = "protocol"
