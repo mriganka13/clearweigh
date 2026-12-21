@@ -1,0 +1,86 @@
+# Clear Weigh — Google Play Store Listing Copy
+
+Ready-to-paste copy and form answers for **Clear Weigh** (`io.github.mriganka13.clearweigh`).
+
+---
+
+## App Details
+- **App name** *(11 / 30 chars)*:
+  ```text
+  Clear Weigh
+  ```
+- **Short description** *(69 / 80 chars)*:
+  ```text
+  Private Bluetooth smart scale sync for Health Connect & Google Health
+  ```
+- **Category:** Health & Fitness
+- **Tags / keywords:** Health Connect, weight tracker, body composition, smart scale, Bluetooth scale
+- **Privacy Policy URL:** `https://mriganka13.github.io/clearweigh/privacy-policy.html`
+- **Website:** `https://mriganka13.github.io/clearweigh/`
+- **Source code:** `https://github.com/mriganka13/clearweigh`
+
+---
+
+## Full Description *(paste into Play Console — under 4,000 chars)*
+
+```text
+Clear Weigh is a fast, private, open-source Android app that connects directly to compatible Bluetooth Low Energy (BLE) smart scales and syncs your measurements to Android Health Connect—so Google Health (formerly Fitbit) and your other authorized health apps stay up to date automatically.
+
+No accounts. No remote servers. No ads. No tracking.
+
+WHY CLEAR WEIGH
+• Reliable Bluetooth connections: Built with a serialized single-queue BLE engine, wake-up scanning, retry backoff, and duplicate packet filtering so weigh-ins capture cleanly.
+• Instant Health Connect sync: Writes weight, body fat percentage, body water mass, lean body mass, bone mass, basal metabolic rate (BMR), and optional height immediately after each weigh-in—using stable record IDs so re-syncing never creates duplicates.
+• 100% on-device history: Every reading stays stored locally in an on-device database with interactive 7D, 30D, 90D, and All-time trend charts and change deltas.
+• One-tap CSV export: Export your entire history (in both kg and lb) straight to Downloads or Google Drive using Android's system file picker—no extra storage permissions required.
+• Built for every screen: Clean Material 3 interface designed for portrait phones, landscape screens, tablets, and foldables.
+• Built-in BLE GATT Inspector: View discovered GATT services, characteristics, and raw hex frames, and copy or share a diagnostic report if your scale needs a new decoder.
+
+COMPATIBLE SCALES
+• Select models sold as Weight Watchers (WW) by Conair (verified on Chipsea-BLE 0xFFF0/0xFFF1/0xFFF2)
+• Standard Bluetooth SIG Weight Scale (0x181D) and Body Composition (0x181B) scales
+• Medisana / Trisa 0x78B2/0x7802 scales
+• Chipsea / OKOK v1.0 & v1.1 GATT scales
+• Yunmai (0xFFE0) and Lefu / Fitdays (0xFFB0) scales
+• Other BLE scales can be inspected with the built-in GATT Inspector.
+
+PRIVACY FIRST
+• All measurements and optional profile details (unit preference, height, age, biological sex, user slot) stay on your device.
+• On Android 12+, Nearby Devices permissions use neverForLocation—no GPS access needed.
+• Only minimum-necessary Health Connect permissions are requested (write access for synced body metrics plus Read Weight solely to confirm recent entries in the Sync tab).
+• Open source under the MIT License: https://github.com/mriganka13/clearweigh
+
+DISCLAIMER
+Clear Weigh is an independent open-source project and is not affiliated with, endorsed by, or sponsored by WW International, Conair LLC, Chipsea, or Google.
+```
+
+---
+
+## Release Notes (`What's new` for v1.1.1 — ≤500 chars)
+
+```text
+• Improved BLE GATT Inspector instructions on the Scale tab.
+• Includes one-tap CSV export (in both kg and lb) from the History tab.
+• Direct Android Health Connect sync for Weight, Body Fat, Body Water Mass, Lean Body Mass, Bone Mass, BMR, and optional Height.
+• Verified support for Chipsea-BLE 0xFFF0/0xFFF1/0xFFF2 (0xCA 0xA0) scales, plus standard Bluetooth SIG WSS/BCS and common vendor protocols.
+```
+
+---
+
+## Store Assets in This Folder
+- **App icon:** `play-store/icon-512x512.png` (`512 × 512`, full-bleed opaque PNG)
+- **Feature graphic:** `play-store/feature-graphic-1024x500.png` (`1024 × 500`, 24-bit RGB PNG, no alpha)
+- **Screenshots:** Capture 2–8 screenshots on your phone (recommended: Weigh screen with a reading, History trend chart, Sync / Health Connect checklist, Scale & Diagnostics screen).
+
+---
+
+## Play Console Form Quick Answers
+- **Ads:** No, my app does not contain ads.
+- **App access:** All functionality is available without special access / no login required.
+- **Data safety:**
+  - Does your app collect or share any required user data types? **No** (all data is processed locally on-device and only written to Android Health Connect when the user grants permission).
+  - Deletion: Users can delete individual readings in the **History** tab (with an option to also delete them from Health Connect), revoke permissions in **Settings → Health Connect**, or uninstall the app.
+- **Health apps declaration:** Fitness & wellness → Body measurements (Health Connect).
+- **Health Connect permission justifications:**
+  - `READ_WEIGHT`: Displays recent weight entries in the Sync tab so the user can confirm syncing succeeded.
+  - `WRITE_WEIGHT`, `WRITE_BODY_FAT`, `WRITE_BODY_WATER_MASS`, `WRITE_BONE_MASS`, `WRITE_LEAN_BODY_MASS`, `WRITE_BASAL_METABOLIC_RATE`, `WRITE_HEIGHT`: Saves measurements captured from the user's Bluetooth scale (or manual entry) into Android Health Connect so apps authorized by the user (such as Google Health / Fitbit) can access them.

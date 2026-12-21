@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 — 2026-12-20
+- Clarified **BLE GATT Inspector** instructions in the **Scale** tab so users tap **Inspect** in the app (next to their discovered scale or **Inspect GATT** on their paired scale) rather than looking for a button on the scale itself.
+- Added Google Play Store graphics (`play-store/icon-512x512.png`, `play-store/feature-graphic-1024x500.png`) and ready-to-paste store listing & compliance copy (`play-store/STORE_LISTING.md`).
+
 ## 1.1.0 — 2026-12-20
 - Added one-tap **CSV export** in the **History** tab (uses Android Storage Access Framework — no extra storage permissions required; includes formula-injection-safe escaping and both `kg` and `lb` columns).
 - Clarified compatible hardware note in `README.md` to reference Weight Watchers (WW) by Conair descriptively.

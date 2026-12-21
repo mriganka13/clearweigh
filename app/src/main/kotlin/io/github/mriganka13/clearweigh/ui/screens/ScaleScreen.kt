@@ -259,7 +259,7 @@ fun ScaleScreen(
                 )
 
                 Text(
-                    text = "If your WW/Conair model uses a custom firmware format, tap Inspect on the scale, step onto it, and share this report so an exact decoder can be added.",
+                    text = "If your scale uses an unsupported format, tap Inspect next to it under Find Your Scale (or Inspect GATT on your paired scale), step onto your scale, and share this report so an exact decoder can be added.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

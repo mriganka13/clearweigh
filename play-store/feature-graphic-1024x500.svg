@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <defs>
+    <linearGradient id="fgBg" x1="0" y1="0" x2="1024" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0E6B6E"/>
+      <stop offset="55%" stop-color="#0B5058"/>
+      <stop offset="100%" stop-color="#072D36"/>
+    </linearGradient>
+    <linearGradient id="iconBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#118084"/>
+      <stop offset="100%" stop-color="#083640"/>
+    </linearGradient>
+    <radialGradient id="spot" cx="215" cy="250" r="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7CE0D3" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0B5058" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="waveFill" x1="0" y1="360" x2="0" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7CE0D3" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#7CE0D3" stop-opacity="0.0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1024" height="500" fill="url(#fgBg)"/>
+  <rect x="0" y="0" width="1024" height="500" fill="url(#spot)"/>
+
+  <!-- Subtle architectural circles -->
+  <circle cx="940" cy="70" r="190" fill="none" stroke="#7CE0D3" stroke-opacity="0.08" stroke-width="2"/>
+  <circle cx="940" cy="70" r="130" fill="none" stroke="#7CE0D3" stroke-opacity="0.08" stroke-width="2"/>
+
+  <!-- Subtle weight-trend curve along bottom -->
+  <path d="M0,455 C140,430 260,468 410,418 C560,368 680,410 830,362 C910,337 970,350 1024,328 L1024,500 L0,500 Z" fill="url(#waveFill)"/>
+  <path d="M0,455 C140,430 260,468 410,418 C560,368 680,410 830,362 C910,337 970,350 1024,328" fill="none" stroke="#7CE0D3" stroke-opacity="0.35" stroke-width="3"/>
+  <circle cx="830" cy="362" r="5" fill="#7CE0D3" fill-opacity="0.7"/>
+  <circle cx="410" cy="418" r="4" fill="#7CE0D3" fill-opacity="0.5"/>
+
+  <!-- Left: rounded app icon card -->
+  <rect x="92" y="138" width="224" height="224" rx="52" fill="#041E24" opacity="0.32"/>
+  <rect x="92" y="128" width="224" height="224" rx="52" fill="url(#iconBg)" stroke="#7CE0D3" stroke-opacity="0.35" stroke-width="2"/>
+  <g transform="translate(204 240) scale(2.45) translate(-54 -54)">
+    <path fill="#FFFFFF" d="M34,26 L74,26 C78.4,26 82,29.6 82,34 L82,74 C82,78.4 78.4,82 74,82 L34,82 C29.6,82 26,78.4 26,74 L26,34 C26,29.6 29.6,26 34,26 Z"/>
+    <path fill="#0D5C63" d="M40,34 L68,34 C70.2,34 72,35.8 72,38 L72,46 C72,48.2 70.2,50 68,50 L40,50 C37.8,50 36,48.2 36,46 L36,38 C36,35.8 37.8,34 40,34 Z"/>
+    <path fill="none" stroke="#7CE0D3" stroke-width="2.4" stroke-linecap="round" d="M43,45 A11,11 0 0,1 65,45"/>
+    <path fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" d="M54,46 L59.5,38.5"/>
+    <path fill="#14B8A6" d="M54,73 C54,73 43,66.2 43,59.8 C43,56.5 45.6,54 48.6,54 C50.8,54 52.8,55.2 54,57 C55.2,55.2 57.2,54 59.4,54 C62.4,54 65,56.5 65,59.8 C65,66.2 54,73 54,73 Z"/>
+    <path fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M47.5,61 L51,61 L52.6,58.3 L55,63.5 L56.8,61 L60.5,61"/>
+  </g>
+
+  <!-- Right: Typography & feature pills -->
+  <text x="372" y="218" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="78" font-weight="700" fill="#FFFFFF" letter-spacing="-1">Clear Weigh</text>
+  <text x="374" y="264" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="27" font-weight="400" fill="#C8EFEA">Private Bluetooth scale sync for</text>
+  <text x="374" y="299" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="27" font-weight="600" fill="#7CE0D3">Health Connect &amp; Google Health</text>
+
+  <!-- Pill badges -->
+  <rect x="374" y="326" width="166" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.14" stroke="#7CE0D3" stroke-opacity="0.32" stroke-width="1"/>
+  <text x="457" y="351" text-anchor="middle" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="16" font-weight="600" fill="#FFFFFF">On-Device Only</text>
+
+  <rect x="554" y="326" width="144" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.14" stroke="#7CE0D3" stroke-opacity="0.32" stroke-width="1"/>
+  <text x="626" y="351" text-anchor="middle" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="16" font-weight="600" fill="#FFFFFF">No Accounts</text>
+
+  <rect x="712" y="326" width="136" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.14" stroke="#7CE0D3" stroke-opacity="0.32" stroke-width="1"/>
+  <text x="780" y="351" text-anchor="middle" font-family="Noto Sans, DejaVu Sans, sans-serif" font-size="16" font-weight="600" fill="#FFFFFF">CSV Export</text>
+</svg>
