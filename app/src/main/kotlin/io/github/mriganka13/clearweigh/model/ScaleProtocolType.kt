@@ -28,6 +28,11 @@ enum class ScaleProtocolType(
         shortLabel = "FFE0",
         description = "Custom 0xFFE0/0xFFE5 serial-style BLE scale protocol with XOR framing.",
     ),
+    QN_SCALE_FFE0(
+        displayName = "QN-Scale / Renpho (FFE0)",
+        shortLabel = "QN FFE0",
+        description = "Qingniu/Yolanda 0xFFE0 protocol (0xFFE1 notify, 0xFFE3 config, 0xFFE4 time) used by QN-Scale and Renpho models.",
+    ),
     LEFU_FFB0(
         displayName = "Lefu / Fitdays (FFB0)",
         shortLabel = "FFB0",

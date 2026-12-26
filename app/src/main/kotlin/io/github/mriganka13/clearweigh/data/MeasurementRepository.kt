@@ -108,9 +108,22 @@ class MeasurementRepository(context: Context) {
         _measurements.value = queryAllInternal(db)
     }
 
-    suspend fun deleteById(id: Long) = withContext(Dispatchers.IO) {
+    suspend fun deleteById(id: Long) = deleteByIds(listOf(id))
+
+    suspend fun deleteByIds(ids: Collection<Long>) = withContext(Dispatchers.IO) {
+        if (ids.isEmpty()) return@withContext
         val db = dbHelper.writableDatabase
-        db.delete(TABLE_MEASUREMENTS, "$COL_ID = ?", arrayOf(id.toString()))
+        db.beginTransaction()
+        try {
+            ids.chunked(500).forEach { chunk ->
+                val placeholders = chunk.joinToString(",") { "?" }
+                val args = chunk.map { it.toString() }.toTypedArray()
+                db.delete(TABLE_MEASUREMENTS, "$COL_ID IN ($placeholders)", args)
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
         _measurements.value = queryAllInternal(db)
     }
 

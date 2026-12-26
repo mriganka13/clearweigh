@@ -265,9 +265,19 @@ class MainViewModel(
     }
 
     fun deleteMeasurement(measurement: ScaleMeasurement, deleteFromHealthConnect: Boolean) {
+        deleteMeasurements(listOf(measurement), deleteFromHealthConnect)
+    }
+
+    fun deleteMeasurements(measurements: List<ScaleMeasurement>, deleteFromHealthConnect: Boolean) {
+        if (measurements.isEmpty()) return
         viewModelScope.launch {
-            coordinator.deleteMeasurement(measurement, deleteFromHealthConnect)
-            _events.tryEmit("Measurement deleted")
+            val warning = coordinator.deleteMeasurements(measurements, deleteFromHealthConnect)
+            val baseMsg = if (measurements.size == 1) {
+                "Measurement deleted"
+            } else {
+                "Deleted ${measurements.size} measurements"
+            }
+            _events.tryEmit(if (warning != null) "$baseMsg — $warning" else baseMsg)
             refreshHealthConnect()
         }
     }

@@ -9,6 +9,7 @@ import io.github.mriganka13.clearweigh.ble.protocols.ChipseaFff0Protocol
 import io.github.mriganka13.clearweigh.ble.protocols.LefuFfb0Protocol
 import io.github.mriganka13.clearweigh.ble.protocols.Medisana78b2Protocol
 import io.github.mriganka13.clearweigh.ble.protocols.ProtocolRegistry
+import io.github.mriganka13.clearweigh.ble.protocols.QnScaleFfe0Protocol
 import io.github.mriganka13.clearweigh.ble.protocols.YunmaiFfe0Protocol
 import io.github.mriganka13.clearweigh.domain.BodyMetricsCalculator
 import io.github.mriganka13.clearweigh.domain.CsvExporter
@@ -299,6 +300,103 @@ class BleProtocolAndMetricsTest {
         )
         assertTrue(ProtocolRegistry.isLikelyScale("WW910 Body Analysis", emptyList()))
         assertFalse(ProtocolRegistry.isLikelyScale("Headphones", emptyList()))
+        assertEquals(
+            ScaleProtocolType.QN_SCALE_FFE0,
+            ProtocolRegistry.detectProtocol(
+                serviceUuids = listOf(BleUuids.SERVICE_YUNMAI_FFE0),
+                deviceName = "QN-Scale",
+            ),
+        )
+        assertEquals(
+            ScaleProtocolType.QN_SCALE_FFE0,
+            ProtocolRegistry.detectProtocol(
+                serviceUuids = listOf(BleUuids.SERVICE_YUNMAI_FFE0),
+                characteristicUuids = setOf(BleUuids.CHAR_QN_NOTIFY_FFE1, BleUuids.CHAR_QN_WRITE_CONFIG_FFE3),
+            ),
+        )
+        assertEquals(
+            ScaleProtocolType.YUNMAI_FFE0,
+            ProtocolRegistry.detectProtocol(
+                serviceUuids = listOf(BleUuids.SERVICE_YUNMAI_FFE0),
+                deviceName = "YUNMAI-SIGNAL",
+                characteristicUuids = setOf(BleUuids.CHAR_YUNMAI_NOTIFY, BleUuids.CHAR_YUNMAI_WRITE),
+            ),
+        )
+    }
+
+    @Test
+    fun qnScaleFfe0_handshakeConfigAndWeightDecoding() {
+        val qn = QnScaleFfe0Protocol()
+        qn.reset()
+        // Live captured info frame from user's QN-Scale (A4:C1:38:C5:4A:9B)
+        val infoFrame = ByteCodec.fromHex("12 0F 15 9B 4A C5 38 C1 A4 38 01 38 00 04 F2")
+        assertEquals(0xF2, QnScaleFfe0Protocol.sumChecksum(infoFrame, 0, infoFrame.lastIndex))
+        assertNull(qn.parse(BleUuids.SERVICE_YUNMAI_FFE0, BleUuids.CHAR_QN_NOTIFY_FFE1, infoFrame, ctx))
+
+        val replies = qn.buildReplyCommands(
+            BleUuids.SERVICE_YUNMAI_FFE0,
+            BleUuids.CHAR_QN_NOTIFY_FFE1,
+            infoFrame,
+            ctx.copy(weightUnit = WeightUnit.KG),
+        )
+        assertEquals(2, replies.size)
+        assertEquals(BleUuids.CHAR_QN_WRITE_CONFIG_FFE3, replies[0].characteristicUuid)
+        assertArrayEquals(
+            ByteCodec.fromHex("13 09 15 01 10 00 00 00 42"),
+            replies[0].payload,
+        )
+        assertEquals(BleUuids.CHAR_QN_WRITE_TIME_FFE4, replies[1].characteristicUuid)
+        assertEquals(5, replies[1].payload.size)
+        assertEquals(0x02, ByteCodec.u8(replies[1].payload, 0))
+
+        // Repeated 0x12 info frames must not resend config
+        assertTrue(
+            qn.buildReplyCommands(BleUuids.SERVICE_YUNMAI_FFE0, BleUuids.CHAR_QN_NOTIFY_FFE1, infoFrame, ctx).isEmpty(),
+        )
+
+        // 0x14 ack -> 0x20 time sync on 0xFFE3
+        val ack14 = ByteCodec.fromHex("14 04 15 2D")
+        val timeAck = qn.buildReplyCommands(BleUuids.SERVICE_YUNMAI_FFE0, BleUuids.CHAR_QN_NOTIFY_FFE1, ack14, ctx)
+        assertEquals(1, timeAck.size)
+        assertEquals(BleUuids.CHAR_QN_WRITE_CONFIG_FFE3, timeAck[0].characteristicUuid)
+        assertEquals(0x20, ByteCodec.u8(timeAck[0].payload, 0))
+        assertEquals(8, timeAck[0].payload.size)
+
+        // 0x10 live frame (86.90 kg = 8690 = 0x21F2, stable=0)
+        val live10 = ByteCodec.fromHex("10 0B 15 21 F2 00 00 00 00 00 48")
+        val liveFrame = qn.parse(BleUuids.SERVICE_YUNMAI_FFE0, BleUuids.CHAR_QN_NOTIFY_FFE1, live10, ctx)
+        assertNotNull(liveFrame)
+        assertFalse(liveFrame!!.isFinal)
+        assertEquals(86.90, liveFrame.weightKg!!, 0.01)
+        assertNull(liveFrame.impedanceOhm)
+
+        // 0x10 final frame (86.90 kg, stable=1, r1=520 = 0x0208, r2=0) without height -> weight + impedance only
+        val final10 = ByteCodec.fromHex("10 0B 15 21 F2 01 02 08 00 00 53")
+        val finalFrame = qn.parse(BleUuids.SERVICE_YUNMAI_FFE0, BleUuids.CHAR_QN_NOTIFY_FFE1, final10, ctx)
+        assertNotNull(finalFrame)
+        assertTrue(finalFrame!!.isFinal)
+        assertEquals(86.90, finalFrame.weightKg!!, 0.01)
+        assertEquals(520.0, finalFrame.impedanceOhm!!, 0.1)
+        assertNull(finalFrame.bodyFatPercent)
+
+        // Live captured QN-Scale final frame (86.05 kg, r1=516 ohm, r2=504 ohm) with profile -> full body comp
+        val liveQnFinal = ByteCodec.fromHex("10 0B 15 21 9D 01 02 04 01 F8 EE")
+        assertEquals(0xEE, QnScaleFfe0Protocol.sumChecksum(liveQnFinal, 0, liveQnFinal.lastIndex))
+        val withProfile = qn.parse(
+            BleUuids.SERVICE_YUNMAI_FFE0,
+            BleUuids.CHAR_QN_NOTIFY_FFE1,
+            liveQnFinal,
+            ctx.copy(heightCm = 162.0, ageYears = 44, isMale = true),
+        )!!
+        assertTrue(withProfile.isFinal)
+        assertEquals(86.05, withProfile.weightKg!!, 0.01)
+        assertEquals(516.0, withProfile.impedanceOhm!!, 0.1)
+        assertEquals(31.6, withProfile.bodyFatPercent!!, 0.2)
+        assertEquals(49.4, withProfile.bodyWaterPercent!!, 0.2)
+        assertEquals(44.0, withProfile.musclePercent!!, 0.2)
+        assertEquals(2.94, withProfile.boneMassKg!!, 0.1)
+        assertEquals(1641.0, withProfile.bmrKcalPerDay!!, 15.0)
+        assertEquals(58.89, withProfile.leanBodyMassKg!!, 0.2)
     }
 
     @Test

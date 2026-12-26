@@ -28,6 +28,7 @@ import io.github.mriganka13.clearweigh.model.ScaleMeasurement
 import io.github.mriganka13.clearweigh.model.UserPreferences
 import java.time.Instant
 import java.time.ZoneOffset
+import kotlin.reflect.KClass
 
 sealed class HealthConnectAvailability {
     data object Available : HealthConnectAvailability()
@@ -145,6 +146,8 @@ class HealthConnectSyncManager(private val context: Context) {
             return if (measurement.source == MeasurementSource.BLE_SCALE) {
                 val manufacturer = when {
                     measurement.deviceName?.contains("Chipsea", ignoreCase = true) == true -> "Chipsea"
+                    measurement.deviceName?.contains("QN-Scale", ignoreCase = true) == true -> "Yolanda"
+                    measurement.deviceName?.contains("Renpho", ignoreCase = true) == true -> "Renpho"
                     measurement.deviceName?.contains("Yunmai", ignoreCase = true) == true -> "Yunmai"
                     else -> "Bluetooth Scale"
                 }
@@ -274,32 +277,49 @@ class HealthConnectSyncManager(private val context: Context) {
         }
     }
 
-    suspend fun deleteMeasurement(measurement: ScaleMeasurement) {
-        val client = clientOrNull() ?: return
+    suspend fun deleteMeasurement(measurement: ScaleMeasurement): String? =
+        deleteMeasurements(listOf(measurement))
+
+    /**
+     * Deletes all Health Connect records written by Clear Weigh for [measurements] using
+     * batched `clientRecordIdsList` calls (one IPC per record type).
+     * Returns null on success, or a short warning message if Health Connect deletion was incomplete.
+     */
+    suspend fun deleteMeasurements(measurements: List<ScaleMeasurement>): String? {
+        if (measurements.isEmpty()) return null
+        val client = clientOrNull()
+            ?: return "Health Connect is unavailable — removed locally only."
         val granted = getGrantedPermissions()
-        val k = measurement.clientKey
-        runCatching {
-            if (HealthPermission.getWritePermission(WeightRecord::class) in granted) {
-                client.deleteRecords(WeightRecord::class, emptyList(), listOf("$k:weight"))
+        val writeWeightPerm = HealthPermission.getWritePermission(WeightRecord::class)
+        val recordTypes: List<Pair<KClass<out Record>, String>> = listOf(
+            WeightRecord::class to "weight",
+            BodyFatRecord::class to "body_fat",
+            BodyWaterMassRecord::class to "water_mass",
+            BoneMassRecord::class to "bone_mass",
+            LeanBodyMassRecord::class to "lean_mass",
+            BasalMetabolicRateRecord::class to "bmr",
+            HeightRecord::class to "height",
+        )
+        var failedCount = 0
+        var deletedAnyType = false
+        for ((recordClass, suffix) in recordTypes) {
+            if (HealthPermission.getWritePermission(recordClass) !in granted) continue
+            val clientIds = measurements.map { "${it.clientKey}:$suffix" }
+            val result = runCatching {
+                client.deleteRecords(recordClass, emptyList(), clientIds)
             }
-            if (HealthPermission.getWritePermission(BodyFatRecord::class) in granted) {
-                client.deleteRecords(BodyFatRecord::class, emptyList(), listOf("$k:body_fat"))
+            if (result.isSuccess) {
+                deletedAnyType = true
+            } else {
+                failedCount += 1
             }
-            if (HealthPermission.getWritePermission(BodyWaterMassRecord::class) in granted) {
-                client.deleteRecords(BodyWaterMassRecord::class, emptyList(), listOf("$k:water_mass"))
-            }
-            if (HealthPermission.getWritePermission(BoneMassRecord::class) in granted) {
-                client.deleteRecords(BoneMassRecord::class, emptyList(), listOf("$k:bone_mass"))
-            }
-            if (HealthPermission.getWritePermission(LeanBodyMassRecord::class) in granted) {
-                client.deleteRecords(LeanBodyMassRecord::class, emptyList(), listOf("$k:lean_mass"))
-            }
-            if (HealthPermission.getWritePermission(BasalMetabolicRateRecord::class) in granted) {
-                client.deleteRecords(BasalMetabolicRateRecord::class, emptyList(), listOf("$k:bmr"))
-            }
-            if (HealthPermission.getWritePermission(HeightRecord::class) in granted) {
-                client.deleteRecords(HeightRecord::class, emptyList(), listOf("$k:height"))
-            }
+        }
+        return when {
+            writeWeightPerm !in granted && !deletedAnyType ->
+                "Removed locally only — grant Health Connect Write permission to remove synced copies."
+            failedCount > 0 ->
+                "Removed locally; $failedCount Health Connect record type(s) could not be deleted."
+            else -> null
         }
     }
 

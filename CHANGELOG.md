@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.3 — 2026-12-26
+- Added **`QN-Scale / Renpho (FFE0)`** protocol support (`QnScaleFfe0Protocol`): handles `0x12` info handshake, `0x13` unit config on `0xFFE3`, `0x02` time sync on `0xFFE4`, `0x14` → `0x20` ack, and `0x10` live/final weight + raw impedance decoding (verified live on hardware `A4:C1:38:C5:4A:9B` at `86.05 kg`, `516 Ω`).
+- Added calibrated body composition estimates (`QnBodyComposition`, MIT-licensed `renpho-escs20m` coefficients) computing BMI, body fat %, body water % / mass, skeletal muscle % / mass, bone mass, lean body mass, and BMR when the user's profile height is configured (closely matching Renpho Health output; ~0.6% body fat delta at `5'4"` vs. Renpho's `~5'3.6"` height setting, bone mass within `~0.02 kg`).
+- Updated `ProtocolRegistry` to distinguish `QN-Scale / Renpho` (`0xFFE0` with `0xFFE1`/`0xFFE3`) from Yunmai (`0xFFE0` with `0xFFE4` notify), and added `reset()` / `buildReplyCommands()` hooks in `ScaleProtocol` and `ScaleBleManager`.
+- Added **bulk delete** in **History**: long-press any reading to enter multi-select mode with checkboxes, **All/None** toggle for the active range, **Back** to exit, and a confirmation dialog with batched Health Connect deletion (surfaces a warning if Health Connect deletion is incomplete or unpermitted).
+- Added Yolanda / Renpho device manufacturer attribution in `HealthConnectSyncManager`.
+
 ## 1.1.2 — 2026-12-20
 - Brought in-app **Privacy Rationale** (`PermissionsRationaleActivity`) into verbatim parity with `docs/privacy-policy.html` (package ID, Health Connect Limited Use clause, **Diagnostics & Logging**, and clickable GitHub/policy links).
 - Added source app **name and icon attribution** (`PackageManager.getApplicationInfo`, no `QUERY_ALL_PACKAGES`) in **Sync → Recent in Health Connect**.

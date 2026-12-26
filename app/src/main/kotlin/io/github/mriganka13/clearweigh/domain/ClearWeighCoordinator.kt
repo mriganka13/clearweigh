@@ -92,11 +92,21 @@ class ClearWeighCoordinator(
         return syncedCount to failedCount
     }
 
-    suspend fun deleteMeasurement(measurement: ScaleMeasurement, deleteFromHealthConnect: Boolean) {
-        if (deleteFromHealthConnect) {
-            healthConnectManager.deleteMeasurement(measurement)
+    suspend fun deleteMeasurement(measurement: ScaleMeasurement, deleteFromHealthConnect: Boolean): String? =
+        deleteMeasurements(listOf(measurement), deleteFromHealthConnect)
+
+    suspend fun deleteMeasurements(
+        measurements: List<ScaleMeasurement>,
+        deleteFromHealthConnect: Boolean,
+    ): String? {
+        if (measurements.isEmpty()) return null
+        val warning = if (deleteFromHealthConnect) {
+            healthConnectManager.deleteMeasurements(measurements)
+        } else {
+            null
         }
-        measurementRepository.deleteById(measurement.id)
+        measurementRepository.deleteByIds(measurements.map { it.id })
+        return warning
     }
 
     private suspend fun syncSingleInternal(

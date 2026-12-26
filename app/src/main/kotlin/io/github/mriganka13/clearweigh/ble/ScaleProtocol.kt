@@ -1,6 +1,7 @@
 package io.github.mriganka13.clearweigh.ble
 
 import io.github.mriganka13.clearweigh.model.ScaleProtocolType
+import io.github.mriganka13.clearweigh.model.WeightUnit
 import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
@@ -12,6 +13,7 @@ data class ParseContext(
     val heightCm: Double? = null,
     val ageYears: Int = 35,
     val isMale: Boolean = true,
+    val weightUnit: WeightUnit = WeightUnit.LB,
 )
 
 /**
@@ -53,6 +55,9 @@ interface ScaleProtocol {
     val serviceUuids: Set<UUID>
     val notifyCharacteristicUuids: Set<UUID>
 
+    /** Clears any per-connection protocol state when connecting to a scale. */
+    fun reset() {}
+
     /** Optional commands written after CCCD subscriptions complete (e.g., RTC sync). */
     fun buildInitCommands(context: ParseContext): List<GattWriteCommand> = emptyList()
 
@@ -63,6 +68,16 @@ interface ScaleProtocol {
         payload: ByteArray,
         context: ParseContext,
     ): GattWriteCommand? = null
+
+    /** Optional list of dynamic replies to a received packet (e.g., QN-Scale config + time sync). */
+    fun buildReplyCommands(
+        serviceUuid: UUID,
+        characteristicUuid: UUID,
+        payload: ByteArray,
+        context: ParseContext,
+    ): List<GattWriteCommand> = listOfNotNull(
+        buildReplyCommand(serviceUuid, characteristicUuid, payload, context),
+    )
 
     fun parse(
         serviceUuid: UUID,
@@ -102,6 +117,12 @@ object BleUuids {
     val SERVICE_YUNMAI_FFE5: UUID = ByteCodec.uuid16(0xFFE5)
     val CHAR_YUNMAI_NOTIFY: UUID = ByteCodec.uuid16(0xFFE4)
     val CHAR_YUNMAI_WRITE: UUID = ByteCodec.uuid16(0xFFE9)
+
+    // QN-Scale / Renpho / Yolanda (0xFFE0 layout; some variants also use 0xFFF0/0xFFF1/0xFFF2)
+    val CHAR_QN_NOTIFY_FFE1: UUID = ByteCodec.uuid16(0xFFE1)
+    val CHAR_QN_INDICATE_FFE2: UUID = ByteCodec.uuid16(0xFFE2)
+    val CHAR_QN_WRITE_CONFIG_FFE3: UUID = ByteCodec.uuid16(0xFFE3)
+    val CHAR_QN_WRITE_TIME_FFE4: UUID = ByteCodec.uuid16(0xFFE4)
 
     // Lefu / Fitdays / iComon
     val SERVICE_LEFU_FFB0: UUID = ByteCodec.uuid16(0xFFB0)

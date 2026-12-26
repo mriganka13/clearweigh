@@ -404,7 +404,7 @@ class ScaleBleManager(
             val record = result.scanRecord
             val name = record?.deviceName?.takeIf { it.isNotBlank() } ?: safeDeviceName(device)
             val serviceUuids = record?.serviceUuids?.map { it.uuid }.orEmpty()
-            val protocol = ProtocolRegistry.detectProtocol(serviceUuids)
+            val protocol = ProtocolRegistry.detectProtocol(serviceUuids, deviceName = name)
             val mfgMap = sparseArrayToHexMap(record?.manufacturerSpecificData)
             val likely = ProtocolRegistry.isLikelyScale(name, serviceUuids)
 
@@ -537,8 +537,13 @@ class ScaleBleManager(
                 )
             }
 
-            val matchedType = ProtocolRegistry.detectProtocol(services.map { it.uuid })
-            val matchedProtocol = ProtocolRegistry.protocolFor(matchedType)
+            val allCharUuids = services.flatMap { it.characteristics.orEmpty() }.map { it.uuid }.toSet()
+            val matchedType = ProtocolRegistry.detectProtocol(
+                serviceUuids = services.map { it.uuid },
+                deviceName = _status.value.connectedDeviceName,
+                characteristicUuids = allCharUuids,
+            )
+            val matchedProtocol = ProtocolRegistry.protocolFor(matchedType)?.also { it.reset() }
             activeProtocol = matchedProtocol
 
             _diagnostics.update {
@@ -689,9 +694,9 @@ class ScaleBleManager(
             note = parsed?.note ?: "raw packet (${payload.size} bytes)",
         )
 
-        // Check if protocol requests a reply (e.g., handshake/ack)
+        // Check if protocol requests replies (e.g., QN-Scale config + time sync, handshake/ack)
         if (protocol != null && serviceUuid != null && !inspectOnly) {
-            protocol.buildReplyCommand(serviceUuid, charUuid, payload, parseContext)?.let { reply ->
+            protocol.buildReplyCommands(serviceUuid, charUuid, payload, parseContext).forEach { reply ->
                 val targetChar = gatt.getService(reply.serviceUuid)?.getCharacteristic(reply.characteristicUuid)
                 if (targetChar != null) {
                     opQueue.enqueueWrite(targetChar, reply.payload, reply.label, reply.preferNoResponse)
@@ -738,6 +743,7 @@ class ScaleBleManager(
             heightCm = if (prefs.heightConfigured) prefs.heightCm else null,
             ageYears = prefs.ageYears,
             isMale = prefs.isMale,
+            weightUnit = prefs.weightUnit,
         )
     }
 

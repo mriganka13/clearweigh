@@ -31,13 +31,14 @@ No accounts. No remote servers. No ads. No tracking.
 WHY CLEAR WEIGH
 • Reliable Bluetooth connections: Built with a serialized single-queue BLE engine, wake-up scanning, retry backoff, and duplicate packet filtering so weigh-ins capture cleanly.
 • Instant Health Connect sync: Writes weight, body fat percentage, body water mass, lean body mass, bone mass, basal metabolic rate (BMR), and optional height immediately after each weigh-in—using stable record IDs so re-syncing never creates duplicates.
-• 100% on-device history: Every reading stays stored locally in an on-device database with interactive 7D, 30D, 90D, and All-time trend charts and change deltas.
+• 100% on-device history: Every reading stays stored locally in an on-device database with interactive 7D, 30D, 90D, and All-time trend charts, change deltas, and long-press bulk delete (with optional Health Connect removal).
 • One-tap CSV export: Export your entire history (in both kg and lb) straight to Downloads or Google Drive using Android's system file picker—no extra storage permissions required.
 • Built for every screen: Clean Material 3 interface designed for portrait phones, landscape screens, tablets, and foldables.
 • Built-in BLE GATT Inspector: View discovered GATT services, characteristics, and raw hex frames, and copy or share a diagnostic report if your scale needs a new decoder.
 
 COMPATIBLE SCALES
 • Select models sold as Weight Watchers (WW) by Conair (verified on Chipsea-BLE 0xFFF0/0xFFF1/0xFFF2)
+• QN-Scale / Renpho (verified on 0xFFE0/0xFFE1–0xFFE4 with full body composition)
 • Standard Bluetooth SIG Weight Scale (0x181D) and Body Composition (0x181B) scales
 • Medisana / Trisa 0x78B2/0x7802 scales
 • Chipsea / OKOK v1.0 & v1.1 GATT scales
@@ -51,18 +52,18 @@ PRIVACY FIRST
 • Open source under the MIT License: https://github.com/mriganka13/clearweigh
 
 DISCLAIMER
-Clear Weigh is an independent open-source project and is not affiliated with, endorsed by, or sponsored by WW International, Conair LLC, Chipsea, or Google.
+Clear Weigh is an independent open-source project and is not affiliated with, endorsed by, or sponsored by WW International, Conair LLC, Chipsea, Renpho, Yolanda/Qingniu, or Google.
 ```
 
 ---
 
-## Release Notes (`What's new` for v1.1.2 — ≤500 chars)
+## Release Notes (`What's new` for v1.1.3 — ≤500 chars)
 
 ```text
-• Improved Health Connect compliance: full privacy policy parity (including Limited Use & Diagnostics), source app name/icon attribution, and Manage access guidance.
-• Accurate HeightRecord metadata (manual profile vs. scale-measured, SQLite v2 migration).
-• Added Android 13 update-flow extras, double-cancel fallback, and neutral in-app wording.
-• Includes CSV export (kg & lb) and Chipsea-BLE 0xFFF0/0xFFF1/0xFFF2 support.
+• Added verified QN-Scale / Renpho (0xFFE0) support with weight, impedance, and body composition (save Height, Age & Sex in Scale → Units & Profile).
+• Added long-press bulk delete in History with checkboxes, All/None toggle, and batched Health Connect removal.
+• Improved QN-Scale vs. Yunmai detection and handshake (0x13/0x02/0x20).
+• Includes full Health Connect compliance, CSV export, and Chipsea-BLE 0xFFF0 support.
 ```
 
 ---
@@ -79,7 +80,7 @@ Clear Weigh is an independent open-source project and is not affiliated with, en
 - **App access:** All functionality is available without special access / no login required.
 - **Data safety:**
   - Does your app collect or share any required user data types? **No** (all data is processed locally on-device and only written to Android Health Connect when the user grants permission).
-  - Deletion: Users can delete individual readings in the **History** tab (with an option to also delete them from Health Connect), revoke permissions in **Settings → Health Connect**, or uninstall the app.
+  - Deletion: Users can delete individual or bulk-selected readings (long-press in the **History** tab, with an option to also remove them from Health Connect), revoke permissions in **Settings → Health Connect**, or uninstall the app.
 - **Health apps declaration:** Fitness & wellness → Body measurements (Health Connect).
 - **Health Connect permission justifications:**
   - `READ_WEIGHT`: Displays recent weight entries in the Sync tab so the user can confirm syncing succeeded.

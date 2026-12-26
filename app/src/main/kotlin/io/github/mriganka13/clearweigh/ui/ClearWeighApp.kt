@@ -191,6 +191,7 @@ fun ClearWeighApp(viewModel: MainViewModel) {
                             isCompactHeight = isCompactHeight,
                             onSyncSingle = { viewModel.syncSingle(it) },
                             onDeleteMeasurement = { m, deleteHc -> viewModel.deleteMeasurement(m, deleteHc) },
+                            onDeleteMeasurements = { list, deleteHc -> viewModel.deleteMeasurements(list, deleteHc) },
                             onExportCsv = {
                                 exportCsvLauncher.launch(viewModel.suggestedCsvFileName())
                             },

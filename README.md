@@ -2,15 +2,15 @@
 
 **Private, open-source Bluetooth scale sync for Android Health Connect & Google Health.**
 
-Clear Weigh connects directly to compatible Bluetooth Low Energy (BLE) smart scales—including select models sold as **Weight Watchers (WW) by Conair**—records weight and body composition locally on your phone, and syncs them to **Android Health Connect** (feeding **Google Health**, formerly Fitbit, and any other connected health app) with no accounts, no cloud servers, and no ads.
+Clear Weigh connects directly to compatible Bluetooth Low Energy (BLE) smart scales—including select models sold as **Weight Watchers (WW) by Conair** and **Renpho / QN-Scale**—records weight and body composition locally on your phone, and syncs them to **Android Health Connect** (feeding **Google Health**, formerly Fitbit, and any other connected health app) with no accounts, no cloud servers, and no ads.
 
-> **Disclaimer:** Clear Weigh is an independent open-source project and is not affiliated with, endorsed by, or sponsored by WW International, Conair LLC, Chipsea, or Google.
+> **Disclaimer:** Clear Weigh is an independent open-source project and is not affiliated with, endorsed by, or sponsored by WW International, Conair LLC, Chipsea, Renpho, Yolanda/Qingniu, or Google.
 
 ## Features
 
 - **Reliable single-queue BLE engine** — uses explicit `TRANSPORT_LE`, serialized GATT operations, wake-up scanning, retry backoff, and deduplication of repeated scale packets.
 - **Health Connect integration** — immediately writes `Weight`, `Body Fat %`, `Body Water Mass`, `Lean Body Mass`, `Bone Mass`, `Basal Metabolic Rate`, and optional `Height` using deterministic `clientRecordId` values (never duplicates on re-sync).
-- **100% on-device history & CSV export** — WAL-enabled SQLite database keeps all weigh-ins permanently on your phone, with an interactive trend chart (`7D`, `30D`, `90D`, `All`), per-reading sync status, and one-tap CSV export (no storage permission required).
+- **100% on-device history, bulk delete & CSV export** — WAL-enabled SQLite database keeps all weigh-ins permanently on your phone, with an interactive trend chart (`7D`, `30D`, `90D`, `All`), per-reading sync status, long-press multi-select bulk delete (with optional batched Health Connect removal), and one-tap CSV export (no storage permission required).
 - **Adaptive Material 3 UI** — works cleanly on standard portrait and landscape Android phones, tablets, and foldables (bottom nav on compact widths, safe-area-aware navigation rail + dual-pane layout on wide screens).
 - **Built-in BLE GATT Inspector** — discover services, characteristics, and live raw hex frames directly from any scale and copy/share a diagnostic report to help add support for new scale models.
 
@@ -18,6 +18,7 @@ Clear Weigh connects directly to compatible Bluetooth Low Energy (BLE) smart sca
 
 | Protocol / Family | Status | Notes |
 |---|---|---|
+| **QN-Scale / Renpho (`0xFFE0` / `0xFFE1`–`0xFFE4`)** | **Verified on hardware** | Weight, impedance (`Ω`), and profile-based body composition (body fat %, water %, skeletal muscle %, bone mass, lean mass, BMR) verified live on a `QN-Scale` (`protocolType 0x15`) with Pixel Fold (Android 17). *Save your Height, Age, and Sex in **Scale → Units & Profile** to enable body composition calculations.* |
 | **Chipsea-BLE `0xFFF0` / `0xFFF1` / `0xFFF2` (`0xCA 0xA0 0xF3/F4`)** | **Verified on hardware** | Weight, body fat %, body water %, muscle %, bone mass, and BMI verified live on a Conair/WW `Chipsea-BLE` scale with Pixel Fold (Android 17). *Please verify bone mass unit against your scale LCD.* |
 | **Chipsea-BLE v1.0 / v1.1 (`0xCA 0x10 / 0x11`)** | Implemented (unit-tested) | Decodes single-frame and multi-packet live/history frames; sends user/time sync on `0xFFF2`. |
 | **Bluetooth SIG WSS / BCS (`0x181D` / `0x181B`)** | Implemented (unit-tested) | Standard adopted Weight Scale and Body Composition services. |
@@ -33,7 +34,7 @@ Clear Weigh connects directly to compatible Bluetooth Low Energy (BLE) smart sca
 1. **Find and download the APK**
    - Go directly to the [**Latest Release page**](https://github.com/mriganka13/clearweigh/releases/latest) (or browse all versions on the [**Releases page**](https://github.com/mriganka13/clearweigh/releases)).
    - *Finding it manually from this repo:* on desktop, click **Releases** in the right-hand sidebar; on mobile, scroll down past the file list to **Releases**.
-   - Expand **Assets** (if collapsed) and tap the file ending in **`.apk`** (for example, `ClearWeigh-v1.1.2.apk`). You do **not** need the *Source code (zip)* or *Source code (tar.gz)* files.
+   - Expand **Assets** (if collapsed) and tap the file ending in **`.apk`** (for example, `ClearWeigh-v1.1.3.apk`). You do **not** need the *Source code (zip)* or *Source code (tar.gz)* files.
    - If your browser asks whether to keep the file because it might be harmful, confirm **Download anyway** / **Keep** (Android shows this warning for any `.apk` downloaded outside Google Play).
 
 2. **Install the APK on your Android phone (Android 9 or newer)**
@@ -46,6 +47,7 @@ Clear Weigh connects directly to compatible Bluetooth Low Energy (BLE) smart sca
    - Open **Clear Weigh → Sync → Grant Permissions** to connect **Android Health Connect**.
    - On Android 14+, go to **Settings → Security & privacy → Privacy controls → Health Connect → App permissions → Google Health (Fitbit)** and allow reading Body measurements.
    - Open **Clear Weigh → Scale**, step onto your scale to wake it up, and tap **Scan**, then **Pair & Connect** next to your scale.
+   - *(Optional for impedance-only scales like `QN-Scale / Renpho`)* Save your **Height**, **Age**, and **Sex** in **Scale → Units & Profile** to enable body composition calculations.
 
 > **Updating to a newer version later:** Download the new `.apk` from the Releases page and install it directly over your existing app—do **not** uninstall first. Your saved weigh-in history stays intact when upgrading between official releases signed with the same key. (You can also back up anytime via **History → Export CSV**.)
 
