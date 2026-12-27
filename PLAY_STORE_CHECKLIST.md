@@ -30,7 +30,7 @@ This checklist covers everything left after publishing `Clear Weigh` (`io.github
 - [x] Test on a non-foldable Android phone (`moto g - 2026`, Android 16 — verified on `v1.1.2`; optionally upgrade to `v1.1.3`).
 - [ ] Double-check `Chipsea-BLE` `0x4C` bone mass unit (`7.6 lb` vs `kg`) and `kg` display mode against the scale LCD/official app.
 - [x] Create store icon (`play-store/icon-512x512.png`) and feature graphic (`play-store/feature-graphic-1024x500.png`).
-- [ ] Capture 2–8 phone screenshots (plus tablet/foldable screenshots if desired).
+- [x] Capture 4 phone screenshots (`docs/screenshots/01-weigh.png`–`04-scale.png`, `1080×2092`, MAC/profile redacted on `04-scale.png`). *(Optionally add unfolded tablet/foldable screenshots later.)*
 
 ## 3. Play Console Forms
 - [ ] Developer account (\$25 one-time + identity verification).

@@ -71,7 +71,8 @@ Clear Weigh is an independent open-source project and is not affiliated with, en
 ## Store Assets in This Folder
 - **App icon:** `play-store/icon-512x512.png` (`512 × 512`, full-bleed opaque PNG)
 - **Feature graphic:** `play-store/feature-graphic-1024x500.png` (`1024 × 500`, 24-bit RGB PNG, no alpha)
-- **Screenshots:** Capture 2–8 screenshots on your phone (recommended: Weigh screen with a reading, History trend chart, Sync / Health Connect checklist, Scale & Diagnostics screen).
+- **GitHub social preview:** `play-store/social-preview-1280x640.png` (`1280 × 640`, 24-bit RGB PNG, no alpha)
+- **Screenshots:** 4 Pixel Fold cover-screen PNGs (`1080 × 2092`) ready in `docs/screenshots/` (`01-weigh.png`, `02-history.png`, `03-sync.png`, `04-scale.png` with MAC/height/age redacted).
 
 ---
 

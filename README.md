@@ -6,6 +6,12 @@ Clear Weigh connects directly to compatible Bluetooth Low Energy (BLE) smart sca
 
 > **Disclaimer:** Clear Weigh is an independent open-source project and is not affiliated with, endorsed by, or sponsored by WW International, Conair LLC, Chipsea, Renpho, Yolanda/Qingniu, or Google.
 
+## Screenshots
+
+| Weigh | History | Sync | Scale |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/01-weigh.png" alt="Clear Weigh live weigh-in screen" width="210" /> | <img src="docs/screenshots/02-history.png" alt="Clear Weigh history trend chart" width="210" /> | <img src="docs/screenshots/03-sync.png" alt="Clear Weigh Health Connect sync screen" width="210" /> | <img src="docs/screenshots/04-scale.png" alt="Clear Weigh scale pairing and profile screen (MAC and profile redacted)" width="210" /> |
+
 ## Features
 
 - **Reliable single-queue BLE engine** — uses explicit `TRANSPORT_LE`, serialized GATT operations, wake-up scanning, retry backoff, and deduplication of repeated scale packets.
@@ -52,6 +58,13 @@ Clear Weigh connects directly to compatible Bluetooth Low Energy (BLE) smart sca
 > **Updating to a newer version later:** Download the new `.apk` from the Releases page and install it directly over your existing app—do **not** uninstall first. Your saved weigh-in history stays intact when upgrading between official releases signed with the same key. (You can also back up anytime via **History → Export CSV**.)
 
 > **Optional verification:** If you want to verify the download wasn't altered, compare its SHA-256 checksum against the hash listed in the release notes.
+
+### Automatic updates with Obtainium
+If you prefer automatic update notifications without the Play Store, install [Obtainium](https://github.com/ImranR98/Obtainium), tap **Add App**, and paste:
+```text
+https://github.com/mriganka13/clearweigh
+```
+Obtainium tracks GitHub Releases and installs new `ClearWeigh-*.apk` builds directly over your existing app while keeping your local history intact.
 
 ### Option 2: Build from source
 ```bash
