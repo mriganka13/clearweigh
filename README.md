@@ -1,5 +1,9 @@
 # Clear Weigh
 
+[![Latest release](https://img.shields.io/github/v/release/mriganka13/clearweigh?label=release)](https://github.com/mriganka13/clearweigh/releases/latest)
+[![Total downloads](https://img.shields.io/github/downloads/mriganka13/clearweigh/total?label=downloads)](https://github.com/mriganka13/clearweigh/releases)
+[![License: MIT](https://img.shields.io/github/license/mriganka13/clearweigh)](LICENSE)
+
 **Private, open-source Bluetooth scale sync for Android Health Connect & Google Health.**
 
 Clear Weigh connects directly to compatible Bluetooth Low Energy (BLE) smart scales—including select models sold as **Weight Watchers (WW) by Conair** and **Renpho / QN-Scale**—records weight and body composition locally on your phone, and syncs them to **Android Health Connect** (feeding **Google Health**, formerly Fitbit, and any other connected health app) with no accounts, no cloud servers, and no ads.
